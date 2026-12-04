@@ -3,171 +3,383 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Latebind - authority binds at execution, not before</title>
 <meta name="description" content="Signed action limits, pre-execution enforcement, and tamper-evident receipts for AI agents. Evidence the vendor, the customer, and the insurer can each verify independently.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root {
-    --ink: #16181d;
-    --muted: #5c6370;
-    --faint: #8a909c;
-    --line: #e5e7eb;
-    --accent: #1f4e8c;
-    --accent-ink: #163a69;
-    --bg: #ffffff;
-    --wash: #f6f7f9;
-    --good: #19672e;
-    --bad: #9c2b2b;
-    --mono: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Consolas, monospace;
+    --paper: #faf9f6;
+    --card: #ffffff;
+    --ink: #151412;
+    --body: #3d3a35;
+    --muted: #716c63;
+    --faint: #9b958a;
+    --rule: #e4e0d8;
+    --rule-dark: #c9c3b8;
+    --green: #176442;
+    --green-deep: #0e4a30;
+    --red: #9a3324;
+    --wash: #f3f1ec;
+    --serif: "Newsreader", Georgia, serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: var(--ink);
-    background: var(--bg);
-    line-height: 1.65;
-    font-size: 17px;
-  }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 0 24px; }
-  header { padding: 28px 0; border-bottom: 1px solid var(--line); }
-  .brand { font-weight: 650; font-size: 19px; letter-spacing: -0.01em; }
-  .brand span { color: var(--accent); }
-  .hero { padding: 72px 0 56px; }
-  h1 {
-    font-size: 38px;
-    line-height: 1.18;
-    letter-spacing: -0.022em;
-    font-weight: 700;
-    max-width: 640px;
-  }
-  .hero p.sub {
-    margin-top: 20px;
-    font-size: 19px;
-    color: var(--muted);
-    max-width: 600px;
-  }
-  .cta { margin-top: 32px; }
-  .cta a {
-    display: inline-block;
-    background: var(--accent);
-    color: #fff;
-    text-decoration: none;
-    font-weight: 600;
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--body);
     font-size: 16px;
-    padding: 12px 22px;
-    border-radius: 8px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  .cta a:hover { background: var(--accent-ink); }
-  .cta .note { display: block; margin-top: 10px; font-size: 14px; color: var(--faint); }
-  section { padding: 48px 0; border-top: 1px solid var(--line); }
-  h2 { font-size: 24px; letter-spacing: -0.015em; margin-bottom: 18px; }
-  h3 { font-size: 17px; margin-bottom: 6px; }
-  p + p { margin-top: 14px; }
-  .muted { color: var(--muted); }
-  .steps { display: grid; gap: 22px; margin-top: 8px; }
-  .step { display: grid; grid-template-columns: 92px 1fr; gap: 16px; }
-  .step .tag {
+  ::selection { background: #d8ecdf; color: var(--ink); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 640px) { .wrap { padding: 0 20px; } }
+
+  /* ---------- header ---------- */
+  header {
+    border-bottom: 1px solid var(--rule);
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(8px);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .nav { display: flex; align-items: baseline; justify-content: space-between; padding: 22px 0; }
+  .wordmark {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .wordmark b { font-weight: 500; color: var(--green); }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a {
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .15s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  @media (max-width: 640px) { .nav-links a:not(:last-child) { display: none; } }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 96px 0 88px; border-bottom: 1px solid var(--rule); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; align-items: center; }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 56px; } .hero { padding: 64px 0; } }
+  .kicker {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 26px;
+  }
+  h1 {
+    font-family: var(--serif);
+    font-optical-sizing: auto;
+    font-size: clamp(38px, 5.2vw, 58px);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    max-width: 15ch;
+  }
+  .hero .sub {
+    margin-top: 28px;
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--muted);
+    max-width: 52ch;
+  }
+  .hero .sub em { font-family: var(--serif); font-style: italic; color: var(--ink); font-size: 19px; }
+  .cta-row { margin-top: 40px; display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+    color: var(--paper);
+    background: var(--ink);
+    text-decoration: none;
+    padding: 14px 26px;
+    border-radius: 3px;
+    transition: background .15s, transform .15s;
+  }
+  .btn:hover { background: var(--green-deep); }
+  .btn:active { transform: translateY(1px); }
+  .cta-note { font-size: 13.5px; color: var(--faint); max-width: 34ch; line-height: 1.55; }
+
+  /* ---------- receipts ---------- */
+  .receipt-stack { position: relative; padding: 12px 0 8px; }
+  .receipt {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    line-height: 2.05;
+    background: var(--card);
+    color: var(--body);
+    border: 1px solid var(--rule-dark);
+    border-radius: 2px;
+    padding: 22px 24px 18px;
+    box-shadow: 0 1px 2px rgba(21,20,18,.05), 0 12px 32px -12px rgba(21,20,18,.14);
+    position: relative;
+  }
+  .receipt::after {
+    content: "";
+    position: absolute; left: 0; right: 0; bottom: -1px; height: 10px;
+    background:
+      linear-gradient(45deg, transparent 33.333%, var(--card) 33.333%, var(--card) 66.667%, transparent 66.667%),
+      linear-gradient(-45deg, transparent 33.333%, var(--card) 33.333%, var(--card) 66.667%, transparent 66.667%);
+    background-size: 14px 20px;
+    background-position: 0 100%;
+  }
+  .receipt + .receipt { margin-top: 26px; }
+  .receipt .r-head {
+    display: flex; justify-content: space-between;
+    border-bottom: 1px dashed var(--rule-dark);
+    padding-bottom: 8px; margin-bottom: 10px;
+    color: var(--ink); font-weight: 500; letter-spacing: 0.02em;
+  }
+  .receipt .row { display: flex; justify-content: space-between; gap: 18px; }
+  .receipt .row .k { color: var(--faint); }
+  .receipt .row .v { color: var(--body); text-align: right; }
+  .receipt .ok, .receipt .row .v.ok { color: var(--green); font-weight: 500; }
+  .receipt .no, .receipt .row .v.no { color: var(--red); font-weight: 500; }
+  .receipt .hash { color: var(--faint); font-size: 11.5px; }
+  .receipt.blocked { transform: rotate(0.6deg); }
+  .receipt.executed { transform: rotate(-0.5deg); }
+
+  /* ---------- sections ---------- */
+  section { padding: 88px 0; border-bottom: 1px solid var(--rule); }
+  @media (max-width: 640px) { section { padding: 64px 0; } }
+  .sec-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--faint);
+    margin-bottom: 20px;
+  }
+  .sec-label b { color: var(--green); font-weight: 500; margin-right: 10px; }
+  h2 {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3.4vw, 38px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+    color: var(--ink);
+    max-width: 24ch;
+  }
+  .lede { margin-top: 18px; font-size: 17px; color: var(--muted); max-width: 58ch; }
+
+  /* how it works */
+  .phases { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+  @media (max-width: 820px) { .phases { grid-template-columns: 1fr; } }
+  .phase { padding: 32px 28px 36px 0; border-top: 2px solid transparent; }
+  .phase + .phase { border-left: 1px solid var(--rule); padding-left: 28px; }
+  @media (max-width: 820px) {
+    .phase + .phase { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); }
+  }
+  .phase .tag { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--green); margin-bottom: 14px; }
+  .phase h3 { font-family: var(--sans); font-size: 16.5px; font-weight: 600; color: var(--ink); margin-bottom: 10px; line-height: 1.4; }
+  .phase p { font-size: 14.5px; line-height: 1.7; color: var(--muted); }
+
+  /* terminal */
+  .term {
+    margin-top: 56px;
     font-family: var(--mono);
     font-size: 13px;
-    color: var(--accent);
-    font-weight: 600;
-    padding-top: 3px;
-  }
-  .story {
-    background: var(--wash);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 24px 26px;
-    margin-top: 20px;
-  }
-  .story p { font-size: 16px; }
-  .ledger {
-    font-family: var(--mono);
-    font-size: 13.5px;
-    background: #101318;
-    color: #d7dce3;
-    border-radius: 10px;
-    padding: 20px 22px;
-    margin-top: 22px;
+    line-height: 1.95;
+    background: #14130f;
+    color: #c9c4b8;
+    border-radius: 6px;
+    padding: 26px 30px;
     overflow-x: auto;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 20px 48px -20px rgba(21,20,18,.3);
+  }
+  .term .ok { color: #79c796; }
+  .term .dim { color: #6e6a5e; }
+  .term .cmd { color: #f0ece1; }
+
+  /* story */
+  .case {
+    margin-top: 48px;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px;
+  }
+  @media (max-width: 820px) { .case { grid-template-columns: 1fr; gap: 28px; } }
+  .case p { font-size: 16.5px; line-height: 1.75; }
+  .case .problem p:first-child::first-letter {
+    font-family: var(--serif);
+    font-size: 54px; line-height: 0.85;
+    float: left; padding: 6px 10px 0 0;
+    color: var(--ink);
+  }
+  .case .answer { border-left: 2px solid var(--green); padding-left: 28px; }
+  .case .answer strong { color: var(--ink); font-weight: 600; }
+
+  /* properties */
+  .props { margin-top: 52px; border-top: 1px solid var(--rule); }
+  .prop {
+    display: grid; grid-template-columns: 200px 1fr; gap: 40px;
+    padding: 30px 0; border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+  @media (max-width: 640px) { .prop { grid-template-columns: 1fr; gap: 8px; } }
+  .prop h3 { font-family: var(--serif); font-size: 23px; font-weight: 500; color: var(--ink); }
+  .prop p { font-size: 15.5px; color: var(--muted); max-width: 62ch; }
+
+  /* public work */
+  .works { margin-top: 48px; border-top: 1px solid var(--rule); }
+  .work {
+    display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: baseline;
+    padding: 22px 0; border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+    transition: background .15s;
+  }
+  .work:hover { background: var(--wash); }
+  .work .t { font-size: 15.5px; font-weight: 500; color: var(--ink); line-height: 1.5; }
+  .work .t span { color: var(--muted); font-weight: 400; }
+  .work .arrow { font-family: var(--mono); font-size: 14px; color: var(--green); white-space: nowrap; }
+
+  /* standards fine print */
+  .fine {
+    margin-top: 44px;
+    columns: 2; column-gap: 56px;
+    font-size: 14px; line-height: 1.8; color: var(--muted);
+  }
+  @media (max-width: 820px) { .fine { columns: 1; } }
+  .fine .item { font-family: var(--mono); font-size: 12.5px; color: var(--ink); }
+
+  /* audiences */
+  .whos { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; }
+  @media (max-width: 820px) { .whos { grid-template-columns: 1fr; gap: 28px; } }
+  .who h3 { font-family: var(--serif); font-size: 21px; font-weight: 500; color: var(--ink); margin-bottom: 10px; }
+  .who p { font-size: 14.5px; color: var(--muted); }
+
+  /* about / honest */
+  .about-grid { margin-top: 44px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; align-items: start; }
+  @media (max-width: 820px) { .about-grid { grid-template-columns: 1fr; gap: 32px; } }
+  .about-grid .honest { font-size: 16.5px; line-height: 1.78; }
+  .about-grid .honest a { color: var(--green-deep); text-decoration-color: var(--rule-dark); text-underline-offset: 3px; }
+  .about-card {
+    background: var(--card);
+    border: 1px solid var(--rule-dark);
+    border-radius: 3px;
+    padding: 26px 28px;
+    font-size: 14px;
+  }
+  .about-card .line { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px dashed var(--rule); }
+  .about-card .line:last-child { border-bottom: none; }
+  .about-card .k { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); padding-top: 3px; }
+  .about-card .v { text-align: right; color: var(--ink); font-weight: 500; }
+  .about-card .v a { color: var(--green-deep); text-decoration: none; }
+  .about-card .v a:hover { text-decoration: underline; }
+
+  /* footer */
+  footer { padding: 56px 0 72px; }
+  .foot-grid { display: flex; justify-content: space-between; gap: 32px; flex-wrap: wrap; align-items: baseline; }
+  footer .fm { font-family: var(--mono); font-size: 12.5px; color: var(--faint); }
+  footer .tagline { font-family: var(--serif); font-style: italic; font-size: 16px; color: var(--muted); }
+  footer a { color: var(--muted); text-decoration: none; }
+  footer a:hover { color: var(--ink); }
+  .chain {
+    margin-top: 36px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #c6c0b4;
+    word-break: break-all;
     line-height: 1.8;
   }
-  .ledger .ok { color: #7fd491; }
-  .ledger .no { color: #f09a9a; }
-  .ledger .dim { color: #7c8594; }
-  .three { display: grid; gap: 20px; margin-top: 8px; }
-  @media (min-width: 640px) { .three { grid-template-columns: 1fr 1fr 1fr; } }
-  .three h3 { color: var(--accent-ink); }
-  .three p { font-size: 15px; color: var(--muted); }
-  .who p { max-width: 640px; }
-  .honest {
-    border-left: 3px solid var(--accent);
-    padding-left: 18px;
-    color: var(--muted);
-    font-size: 16px;
-  }
-  .receipts-list { margin-top: 10px; }
-  .receipts-list li { margin: 8px 0 8px 20px; font-size: 15.5px; color: var(--muted); }
-  .receipts-list a { color: var(--accent-ink); }
-  footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--faint); font-size: 14px; }
-  footer a { color: var(--muted); }
-  a.quiet { color: var(--accent-ink); }
+  .chain b { color: var(--faint); font-weight: 400; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="wrap"><div class="brand">late<span>bind</span></div></div>
+  <div class="wrap nav">
+    <a class="wordmark" href="#">late<b>bind</b></a>
+    <nav class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#work">Public work</a>
+      <a href="#verify">Verify</a>
+      <a href="mailto:goganiarian@gmail.com?subject=Latebind">Contact</a>
+    </nav>
+  </div>
 </header>
 
 <div class="hero">
-  <div class="wrap">
-    <h1>The record that settles who's at fault when an AI agent gets something wrong.</h1>
-    <p class="sub">Companies are giving AI agents real authority: refunds, access grants, payments, filings.
-    When one errs, the blame bounces between the enterprise and the agent vendor, and nobody can prove anything.
-    Latebind is the evidence layer that ends the argument. Authority binds at execution, not before.</p>
-    <div class="cta">
-      <a href="mailto:arian@latebind.com?subject=Our%20stuck%20security%20review">Hand us your stuck security review</a>
-      <span class="note">If your enterprise deal is stalled on agent-authority questions, send the questionnaire.
-      We will build the evidence package that answers it, by hand if needed.</span>
+  <div class="wrap hero-grid">
+    <div>
+      <div class="kicker">Evidence infrastructure for AI agents</div>
+      <h1>The record that settles who's at fault when an AI agent gets something wrong.</h1>
+      <p class="sub">Companies are giving agents real authority: refunds, access grants, payments, filings.
+      When one errs, the blame bounces between the enterprise and the vendor, and nobody can prove anything.
+      Latebind is the evidence layer that ends the argument. <em>Authority binds at execution, not before.</em></p>
+      <div class="cta-row">
+        <a class="btn" href="mailto:goganiarian@gmail.com?subject=Our%20stuck%20security%20review">Hand us your stuck security review</a>
+        <span class="cta-note">Deal stalled on agent-authority questions? Send the questionnaire. We build the evidence package that answers it, by hand if needed.</span>
+      </div>
+    </div>
+    <div class="receipt-stack" aria-hidden="true">
+      <div class="receipt executed">
+        <div class="r-head"><span>LATEBIND RECEIPT</span><span>#000141</span></div>
+        <div class="row"><span class="k">action</span><span class="v">refund.create</span></div>
+        <div class="row"><span class="k">amount</span><span class="v">$80.00</span></div>
+        <div class="row"><span class="k">mandate</span><span class="v">cap $100 / action</span></div>
+        <div class="row"><span class="k">outcome</span><span class="v ok">EXECUTED</span></div>
+        <div class="row"><span class="k">prev</span><span class="v hash">9f3a&#8230;c21e</span></div>
+        <div class="row"><span class="k">sig</span><span class="v ok">ed25519 &#10003;</span></div>
+      </div>
+      <div class="receipt blocked">
+        <div class="r-head"><span>LATEBIND RECEIPT</span><span>#000142</span></div>
+        <div class="row"><span class="k">action</span><span class="v">refund.create</span></div>
+        <div class="row"><span class="k">amount</span><span class="v">$480.00</span></div>
+        <div class="row"><span class="k">mandate</span><span class="v">cap $100 / action</span></div>
+        <div class="row"><span class="k">outcome</span><span class="v no">BLOCKED</span></div>
+        <div class="row"><span class="k">prev</span><span class="v hash">4b7d&#8230;a9f0</span></div>
+        <div class="row"><span class="k">sig</span><span class="v ok">ed25519 &#10003;</span></div>
+      </div>
     </div>
   </div>
 </div>
 
-<section>
+<section id="how">
   <div class="wrap">
-    <h2>How it works</h2>
-    <div class="steps">
-      <div class="step">
+    <div class="sec-label"><b>01</b> How it works</div>
+    <h2>Signed before. Enforced during. Receipted after.</h2>
+    <div class="phases">
+      <div class="phase">
         <div class="tag">BEFORE</div>
-        <div>
-          <h3>The customer signs the agent's limits</h3>
-          <p class="muted">Refunds up to $100 each, $500 a day. One execution per approved exception. Never touches email.
-          A cryptographically signed mandate, authored by the party granting the authority.</p>
-        </div>
+        <h3>The customer signs the agent's limits</h3>
+        <p>Refunds up to $100 each, $500 a day. One execution per approved exception. Never touches email.
+        A cryptographically signed mandate, authored by the party granting the authority.</p>
       </div>
-      <div class="step">
+      <div class="phase">
         <div class="tag">DURING</div>
-        <div>
-          <h3>Every action is checked locally before it runs</h3>
-          <p class="muted">A local SDK evaluates the mandate in under a millisecond. In-bounds executes, out-of-bounds is blocked.
-          Never a network hop in the agent's critical path. The agent literally cannot invoke the action, rather than
-          being discouraged in a system prompt.</p>
-        </div>
+        <h3>Every action is checked locally before it runs</h3>
+        <p>A local SDK evaluates the mandate in under a millisecond. In-bounds executes, out-of-bounds is blocked.
+        Never a network hop in the critical path. The agent is incapable, not discouraged in a system prompt.</p>
       </div>
-      <div class="step">
+      <div class="phase">
         <div class="tag">AFTER</div>
-        <div>
-          <h3>Every action leaves a receipt nobody can edit</h3>
-          <p class="muted">Signed, hash-chained, carrying a salted fingerprint of the input that triggered the action.
-          Blocked actions are receipts too, so "the agent was asked and refused" exists as a fact. Then the chain is
-          reconciled against the system that actually moved the money, so even a refund that bypassed the agent
-          entirely gets caught.</p>
-        </div>
+        <h3>Every action leaves a receipt nobody can edit</h3>
+        <p>Signed, hash-chained, carrying a salted fingerprint of the triggering input. Blocked actions are
+        receipts too, so "the agent was asked and refused" exists as a fact. Then the chain is reconciled
+        against the system that actually moved the money.</p>
       </div>
     </div>
 
-    <div class="ledger">
-<span class="dim">$ python3 demo.py</span><br>
+    <div class="term">
+<span class="dim">$</span> <span class="cmd">python3 demo.py</span><br>
 <span class="ok">[PASS]</span> $80 refund within limits executes<br>
 <span class="ok">[PASS]</span> $480 refund is blocked before execution<br>
 <span class="ok">[PASS]</span> second use of the same approval is blocked<br>
@@ -181,30 +393,39 @@
 
 <section>
   <div class="wrap">
-    <h2>Start with one refund</h2>
-    <div class="story">
-      <p>A retailer authorizes one $80 refund. The request arrives twice, and the customer gets $160.
-      Both receipts are authentic. Both amounts are under the $100 cap. Finance's actual rule was one refund per approved request.</p>
-      <p style="margin-top:12px">With Latebind, the second execution never happens: the approval was signed for one use and consumed by the first.
-      And when a manager refunds $480 directly in the payment system, reconciliation flags the refund no receipt accounts for,
-      instead of letting two honest parties argue about two honest and contradictory logs.</p>
+    <div class="sec-label"><b>02</b> Start with one refund</div>
+    <h2>Two honest logs can still contradict each other.</h2>
+    <div class="case">
+      <div class="problem">
+        <p>A retailer authorizes one $80 refund. The request arrives twice, and the customer gets $160.
+        Both receipts are authentic. Both amounts are under the $100 cap. Finance's actual rule
+        was one refund per approved request. Every log in the building is telling the truth,
+        and the argument still has no referee.</p>
+      </div>
+      <div class="answer">
+        <p>With Latebind, the second execution never happens: <strong>the approval was signed for one use
+        and consumed by the first.</strong> And when a manager refunds $480 directly in the payment system,
+        reconciliation flags the refund no receipt accounts for, instead of letting two honest
+        parties argue about two honest and contradictory logs.</p>
+      </div>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2>Three properties, no trust required</h2>
-    <div class="three">
-      <div>
+    <div class="sec-label"><b>03</b> The evidence model</div>
+    <h2>Three properties, no trust required.</h2>
+    <div class="props">
+      <div class="prop">
         <h3>Integrity</h3>
         <p>Receipts are signed and chained. Change one cent and verification fails. Delete one receipt and verification fails.</p>
       </div>
-      <div>
+      <div class="prop">
         <h3>Completeness</h3>
         <p>The chain is checked against the processor's own records. What bypassed the agent shows up as an orphan, not a blind spot.</p>
       </div>
-      <div>
+      <div class="prop">
         <h3>Attribution</h3>
         <p>When the evidence identifies the actor, it says so. When it can't, it reports the question as open instead of guessing.</p>
       </div>
@@ -212,82 +433,123 @@
   </div>
 </section>
 
-<section>
+<section id="work">
   <div class="wrap">
-    <h2>Public, independently checked work</h2>
-    <p class="muted">The receipt format and its conformance vectors are public, and other implementers have
-    reproduced them byte for byte. You do not have to take our word for any of this; the review threads are open:</p>
-    <ul class="receipts-list">
-      <li><a href="https://github.com/NOSAI-Federation/agent-governance-vocabulary/pull/304">NOSAI agent-governance-vocabulary: bilateral receipt crosswalk with vendored conformance fixtures (PR #304)</a></li>
-      <li><a href="https://github.com/Universal-Commerce-Protocol/conformance/pull/174">UCP conformance: processor-reconciliation fixture pairs, matched / orphan / phantom (PR #174)</a></li>
-      <li><a href="https://github.com/GenAI-Security-Project/agent-control-standard/issues/687">OWASP Agent Control Standard: negative vectors for consumed and earlier-session approvals (#687)</a></li>
-      <li><a href="https://github.com/giskard09/action-ref-conformance/issues/1">Independent byte-for-byte reproduction of the action-ref v1 vectors</a></li>
-    </ul>
+    <div class="sec-label"><b>04</b> Public, independently checked</div>
+    <h2>You don't have to take our word for any of this.</h2>
+    <p class="lede">The receipt format and its conformance vectors are public, under review in open working
+    groups, and reproduced byte for byte by other implementers. The threads are open:</p>
+    <div class="works">
+      <a class="work" href="https://github.com/NOSAI-Federation/agent-governance-vocabulary/pull/304">
+        <span class="t">NOSAI agent-governance-vocabulary <span>bilateral receipt crosswalk with vendored conformance fixtures</span></span>
+        <span class="arrow">PR #304 &#8599;</span>
+      </a>
+      <a class="work" href="https://github.com/Universal-Commerce-Protocol/conformance/pull/174">
+        <span class="t">UCP conformance <span>processor-reconciliation fixture pairs: matched, orphan, phantom</span></span>
+        <span class="arrow">PR #174 &#8599;</span>
+      </a>
+      <a class="work" href="https://github.com/GenAI-Security-Project/agent-control-standard/issues/687">
+        <span class="t">OWASP Agent Control Standard <span>negative vectors for consumed and earlier-session approvals</span></span>
+        <span class="arrow">#687 &#8599;</span>
+      </a>
+      <a class="work" href="https://github.com/giskard09/action-ref-conformance/issues/1">
+        <span class="t">Independent reproduction <span>action-ref v1 vectors verified byte for byte by another implementer</span></span>
+        <span class="arrow">issue #1 &#8599;</span>
+      </a>
+    </div>
   </div>
 </section>
 
-<section>
+<section id="verify">
   <div class="wrap">
-    <h2>Verify it yourself</h2>
-    <p class="muted">The evidence pack is a runnable implementation: a signed mandate, the local enforcer,
-    the receipt chain, and reconciliation, with a full test suite. You can change one refund by a cent and
-    watch verification fail, replay a consumed approval and watch it block, and find the refund that never
-    had a receipt. It also includes an MCP server, so any agent that speaks MCP can be put behind signed
-    limits in one config line.</p>
-    <div class="cta" style="margin-top:18px">
-      <a href="mailto:arian@latebind.com?subject=Latebind%20evidence%20pack">Request the evidence pack</a>
-      <span class="note">Verifies offline with public keys only. No account, no trust in us required.</span>
+    <div class="sec-label"><b>05</b> Verify it yourself</div>
+    <h2>The evidence pack is a runnable implementation.</h2>
+    <p class="lede">A signed mandate, the local enforcer, the receipt chain, and reconciliation, with a full
+    test suite. Change one refund by a cent and watch verification fail. Replay a consumed approval and watch
+    it block. Find the refund that never had a receipt. It includes an MCP server, so any agent that speaks
+    MCP can be put behind signed limits in one config line. Verifies offline with public keys only. No
+    account, no trust in us required.</p>
+    <div class="cta-row" style="margin-top: 32px">
+      <a class="btn" href="mailto:goganiarian@gmail.com?subject=Latebind%20evidence%20pack">Request the evidence pack</a>
     </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2>Mapped to published review and underwriting questions</h2>
-    <p class="muted">AIUC-1, the published AI-agent underwriting standard used by Lloyd's-backed coverage,
-    names its evidence items. Latebind's mechanisms generate evidence those items describe:
-    pre-execution authorization hooks (B006.3), rate limits and transaction caps with circuit breakers
-    (D003.2), tool-call audit logs (D003.3), authorization records linked to execution (E015.2), and
-    cryptographic hashing with append-only integrity where gaps, omissions and reordering are detectable
-    (E015.4). The CSA's agentic controls ask for pre-approval gates, just-in-time scoped permissions,
-    and chain of custody for automated actions; signed one-shot mandates and chained receipts are those
-    answers in mechanism form. To be precise: this is evidence-generating tooling for named items, not
-    a certification claim.</p>
-  </div>
-</section>
-
-<section class="who">
-  <div class="wrap">
-    <h2>Who it's for</h2>
-    <p><strong>Agent vendors</strong> whose enterprise deals are stuck in security reviews. Walk in with verifiable
-    architecture instead of promises, and give the buyer a test they can run themselves.</p>
-    <p><strong>Enterprises</strong> deciding whether an agent gets to touch real systems. Set the limits yourselves,
-    verify the evidence for free, and turn every resolved incident into a test the next vendor has to pass.</p>
-    <p><strong>Insurers</strong> trying to price agent risk with no loss history. Executed, blocked, and orphaned
-    actions, with the difference between an event and an actual loss, is the evidence base this category is missing.</p>
+    <div class="sec-label"><b>06</b> Mapped to published review questions</div>
+    <h2>The questions reviewers ask, answered in mechanism form.</h2>
+    <div class="fine">
+      <p>AIUC-1, the published AI-agent underwriting standard used by Lloyd's-backed coverage, names its
+      evidence items. Latebind's mechanisms generate evidence those items describe: pre-execution
+      authorization hooks <span class="item">B006.3</span>, rate limits and transaction caps with circuit
+      breakers <span class="item">D003.2</span>, tool-call audit logs <span class="item">D003.3</span>,
+      authorization records linked to execution <span class="item">E015.2</span>, and cryptographic hashing
+      with append-only integrity where gaps, omissions and reordering are detectable
+      <span class="item">E015.4</span>.</p>
+      <p>The CSA's agentic controls ask for pre-approval gates, just-in-time scoped permissions, and chain
+      of custody for automated actions; signed one-shot mandates and chained receipts are those answers as
+      running code. To be precise: this is evidence-generating tooling for named items, not a certification
+      claim.</p>
+    </div>
   </div>
 </section>
 
 <section>
   <div class="wrap">
-    <h2>Who's behind this</h2>
-    <p class="honest">Latebind is built by Arian Gogani
-    (<a class="quiet" href="https://github.com/arian-gogani">github.com/arian-gogani</a>). The receipt format
-    is an implementation with open conformance vectors, contributed to and reviewed in the NOSAI, UCP, and
-    OWASP agent-security working groups, and independently reproduced by other implementers. We are early
-    and say so: the cryptographic core works end to end today, and the first design partners get the
-    evidence package built by hand against their actual review, free. If your agents move money or change
-    accounts and a deal is stalled in review, send the questionnaire.</p>
-    <div class="cta" style="margin-top:24px">
-      <a href="mailto:arian@latebind.com?subject=Latebind">arian@latebind.com</a>
+    <div class="sec-label"><b>07</b> Who it's for</div>
+    <h2>Three parties, one record they can all check.</h2>
+    <div class="whos">
+      <div class="who">
+        <h3>Agent vendors</h3>
+        <p>Whose enterprise deals are stuck in security reviews. Walk in with verifiable architecture instead
+        of promises, and give the buyer a test they can run themselves.</p>
+      </div>
+      <div class="who">
+        <h3>Enterprises</h3>
+        <p>Deciding whether an agent gets to touch real systems. Set the limits yourselves, verify the
+        evidence for free, and turn every resolved incident into a test the next vendor has to pass.</p>
+      </div>
+      <div class="who">
+        <h3>Insurers</h3>
+        <p>Trying to price agent risk with no loss history. Executed, blocked, and orphaned actions, with the
+        difference between an event and an actual loss, is the evidence base this category is missing.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-label"><b>08</b> Who's behind this</div>
+    <h2>Early, and honest about it.</h2>
+    <div class="about-grid">
+      <div class="honest">
+        <p>Latebind is built by <a href="https://github.com/arian-gogani">Arian Gogani</a>. The receipt format
+        is an implementation with open conformance vectors, contributed to and reviewed in the NOSAI, UCP,
+        and OWASP agent-security working groups, and independently reproduced by other implementers. The
+        cryptographic core works end to end today. The first design partners get the evidence package built
+        by hand against their actual review, free. If your agents move money or change accounts and a deal
+        is stalled in review, send the questionnaire.</p>
+      </div>
+      <div class="about-card">
+        <div class="line"><span class="k">builder</span><span class="v">Arian Gogani</span></div>
+        <div class="line"><span class="k">github</span><span class="v"><a href="https://github.com/arian-gogani">arian-gogani</a></span></div>
+        <div class="line"><span class="k">email</span><span class="v"><a href="mailto:goganiarian@gmail.com">goganiarian@gmail.com</a></span></div>
+        <div class="line"><span class="k">standing</span><span class="v">NOSAI &#183; UCP &#183; OWASP</span></div>
+        <div class="line"><span class="k">design partners</span><span class="v ok" style="color:var(--green)">open, free</span></div>
+      </div>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    Latebind, 2026. Authority binds at execution, not before. Built by Arian Gogani,
-    <a href="https://github.com/arian-gogani">github.com/arian-gogani</a>.
+    <div class="foot-grid">
+      <span class="tagline">Authority binds at execution, not before.</span>
+      <span class="fm">Latebind &#183; 2026 &#183; <a href="https://github.com/arian-gogani">github.com/arian-gogani</a></span>
+    </div>
+    <div class="chain"><b>sha256(tagline)</b> c002dfc9b890ae9614d7e0f62b5511370e7634e4f0f76110833944630f7a8028</div>
   </div>
 </footer>
 
