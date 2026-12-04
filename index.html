@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trustmere - the record that settles who's at fault when an AI agent gets something wrong</title>
-<meta name="description" content="Signed action limits, local enforcement, and tamper-evident receipts for AI agents. Evidence the vendor, the customer, and the insurer can each verify independently.">
+<title>Latebind - authority binds at execution, not before</title>
+<meta name="description" content="Signed action limits, pre-execution enforcement, and tamper-evident receipts for AI agents. Evidence the vendor, the customer, and the insurer can each verify independently.">
 <style>
   :root {
     --ink: #16181d;
@@ -105,6 +105,9 @@
     color: var(--muted);
     font-size: 16px;
   }
+  .receipts-list { margin-top: 10px; }
+  .receipts-list li { margin: 8px 0 8px 20px; font-size: 15.5px; color: var(--muted); }
+  .receipts-list a { color: var(--accent-ink); }
   footer { padding: 40px 0 64px; border-top: 1px solid var(--line); color: var(--faint); font-size: 14px; }
   footer a { color: var(--muted); }
   a.quiet { color: var(--accent-ink); }
@@ -113,7 +116,7 @@
 <body>
 
 <header>
-  <div class="wrap"><div class="brand">trust<span>mere</span></div></div>
+  <div class="wrap"><div class="brand">late<span>bind</span></div></div>
 </header>
 
 <div class="hero">
@@ -121,10 +124,11 @@
     <h1>The record that settles who's at fault when an AI agent gets something wrong.</h1>
     <p class="sub">Companies are giving AI agents real authority: refunds, access grants, payments, filings.
     When one errs, the blame bounces between the enterprise and the agent vendor, and nobody can prove anything.
-    Trustmere is the evidence layer that ends the argument.</p>
+    Latebind is the evidence layer that ends the argument. Authority binds at execution, not before.</p>
     <div class="cta">
-      <a href="mailto:goganiarian@gmail.com?subject=Trustmere">Talk to us</a>
-      <span class="note">Early access for agent vendors stuck in enterprise security reviews.</span>
+      <a href="mailto:arian@latebind.com?subject=Our%20stuck%20security%20review">Hand us your stuck security review</a>
+      <span class="note">If your enterprise deal is stalled on agent-authority questions, send the questionnaire.
+      We will build the evidence package that answers it, by hand if needed.</span>
     </div>
   </div>
 </div>
@@ -146,7 +150,8 @@
         <div>
           <h3>Every action is checked locally before it runs</h3>
           <p class="muted">A local SDK evaluates the mandate in under a millisecond. In-bounds executes, out-of-bounds is blocked.
-          Never a network hop in the agent's critical path.</p>
+          Never a network hop in the agent's critical path. The agent literally cannot invoke the action, rather than
+          being discouraged in a system prompt.</p>
         </div>
       </div>
       <div class="step">
@@ -154,8 +159,9 @@
         <div>
           <h3>Every action leaves a receipt nobody can edit</h3>
           <p class="muted">Signed, hash-chained, carrying a salted fingerprint of the input that triggered the action.
-          Then the chain is reconciled against the system that actually moved the money, so even a refund that
-          bypassed the agent entirely gets caught.</p>
+          Blocked actions are receipts too, so "the agent was asked and refused" exists as a fact. Then the chain is
+          reconciled against the system that actually moved the money, so even a refund that bypassed the agent
+          entirely gets caught.</p>
         </div>
       </div>
     </div>
@@ -179,7 +185,7 @@
     <div class="story">
       <p>A retailer authorizes one $80 refund. The request arrives twice, and the customer gets $160.
       Both receipts are authentic. Both amounts are under the $100 cap. Finance's actual rule was one refund per approved request.</p>
-      <p style="margin-top:12px">With Trustmere, the second execution never happens: the approval was signed for one use and consumed by the first.
+      <p style="margin-top:12px">With Latebind, the second execution never happens: the approval was signed for one use and consumed by the first.
       And when a manager refunds $480 directly in the payment system, reconciliation flags the refund no receipt accounts for,
       instead of letting two honest parties argue about two honest and contradictory logs.</p>
     </div>
@@ -208,14 +214,28 @@
 
 <section>
   <div class="wrap">
+    <h2>Public, independently checked work</h2>
+    <p class="muted">The receipt format and its conformance vectors are public, and other implementers have
+    reproduced them byte for byte. You do not have to take our word for any of this; the review threads are open:</p>
+    <ul class="receipts-list">
+      <li><a href="https://github.com/NOSAI-Federation/agent-governance-vocabulary/pull/304">NOSAI agent-governance-vocabulary: bilateral receipt crosswalk with vendored conformance fixtures (PR #304)</a></li>
+      <li><a href="https://github.com/Universal-Commerce-Protocol/conformance/pull/174">UCP conformance: processor-reconciliation fixture pairs, matched / orphan / phantom (PR #174)</a></li>
+      <li><a href="https://github.com/GenAI-Security-Project/agent-control-standard/issues/687">OWASP Agent Control Standard: negative vectors for consumed and earlier-session approvals (#687)</a></li>
+      <li><a href="https://github.com/giskard09/action-ref-conformance/issues/1">Independent byte-for-byte reproduction of the action-ref v1 vectors</a></li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
     <h2>Verify it yourself</h2>
     <p class="muted">The evidence pack is a runnable implementation: a signed mandate, the local enforcer,
-    the receipt chain, and reconciliation, with a 34-test suite. You can change one refund by a cent and
+    the receipt chain, and reconciliation, with a full test suite. You can change one refund by a cent and
     watch verification fail, replay a consumed approval and watch it block, and find the refund that never
     had a receipt. It also includes an MCP server, so any agent that speaks MCP can be put behind signed
     limits in one config line.</p>
     <div class="cta" style="margin-top:18px">
-      <a href="mailto:goganiarian@gmail.com?subject=Trustmere%20evidence%20pack">Request the evidence pack</a>
+      <a href="mailto:arian@latebind.com?subject=Latebind%20evidence%20pack">Request the evidence pack</a>
       <span class="note">Verifies offline with public keys only. No account, no trust in us required.</span>
     </div>
   </div>
@@ -223,15 +243,16 @@
 
 <section>
   <div class="wrap">
-    <h2>Mapped to published underwriting evidence</h2>
+    <h2>Mapped to published review and underwriting questions</h2>
     <p class="muted">AIUC-1, the published AI-agent underwriting standard used by Lloyd's-backed coverage,
-    names its evidence items. Trustmere's mechanisms generate evidence those items describe:
+    names its evidence items. Latebind's mechanisms generate evidence those items describe:
     pre-execution authorization hooks (B006.3), rate limits and transaction caps with circuit breakers
     (D003.2), tool-call audit logs (D003.3), authorization records linked to execution (E015.2), and
     cryptographic hashing with append-only integrity where gaps, omissions and reordering are detectable
-    (E015.4). To be precise: this is evidence-generating tooling for those named items, not a
-    certification claim, and our receipts exceed the log-integrity items by being third-party verifiable
-    and reconciled against the payment system itself.</p>
+    (E015.4). The CSA's agentic controls ask for pre-approval gates, just-in-time scoped permissions,
+    and chain of custody for automated actions; signed one-shot mandates and chained receipts are those
+    answers in mechanism form. To be precise: this is evidence-generating tooling for named items, not
+    a certification claim.</p>
   </div>
 </section>
 
@@ -249,21 +270,24 @@
 
 <section>
   <div class="wrap">
-    <h2>Where this stands</h2>
-    <p class="honest">We're early, and we'd rather say so than pretend. The cryptographic core works today:
-    signed mandates, one-shot approvals, tamper-evident receipts, and reconciliation, demonstrated end to end.
-    We're currently interviewing the founders of 20 agent companies about what enterprise security reviews
-    actually demand, and building with the answers. If your agents move money or change accounts and your
-    deals keep stalling in review, we want to compare notes.</p>
+    <h2>Who's behind this</h2>
+    <p class="honest">Latebind is built by Arian Gogani
+    (<a class="quiet" href="https://github.com/arian-gogani">github.com/arian-gogani</a>). The receipt format
+    is an implementation with open conformance vectors, contributed to and reviewed in the NOSAI, UCP, and
+    OWASP agent-security working groups, and independently reproduced by other implementers. We are early
+    and say so: the cryptographic core works end to end today, and the first design partners get the
+    evidence package built by hand against their actual review, free. If your agents move money or change
+    accounts and a deal is stalled in review, send the questionnaire.</p>
     <div class="cta" style="margin-top:24px">
-      <a href="mailto:goganiarian@gmail.com?subject=Trustmere">goganiarian@gmail.com</a>
+      <a href="mailto:arian@latebind.com?subject=Latebind">arian@latebind.com</a>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    Trustmere, 2026. Signed limits before, local enforcement during, verifiable receipts after.
+    Latebind, 2026. Authority binds at execution, not before. Built by Arian Gogani,
+    <a href="https://github.com/arian-gogani">github.com/arian-gogani</a>.
   </div>
 </footer>
 
