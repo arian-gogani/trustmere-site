@@ -29,6 +29,10 @@
     --green-deep: #3a8a5e;
     --red: #d67662;
     --wash: rgba(255,255,255,.04);
+    --surface: #17150f;
+    --surface-2: #1c1a14;
+    --border: rgba(244,241,234,.09);
+    --border-hi: rgba(244,241,234,.22);
     --serif: "Newsreader", Georgia, serif;
     --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
@@ -116,14 +120,13 @@
     font-weight: 600;
     letter-spacing: 0.005em;
     color: #0c120e;
-    background: #e9e4d8;
+    background: var(--green);
     text-decoration: none;
     padding: 15px 28px;
-    border-radius: 3px;
-    transition: background .18s, color .18s, transform .15s, box-shadow .18s;
-    box-shadow: 0 0 0 0 rgba(74,168,118,0);
+    border-radius: 6px;
+    transition: background .18s, color .18s;
   }
-  .btn:hover { background: var(--green-lit); color: #0c120e; box-shadow: 0 10px 34px -10px rgba(74,168,118,.5); }
+  .btn:hover { background: #5fbd8b; color: #0b100c; }
   .btn:active { transform: translateY(1px); }
   .cta-note { font-size: 13.5px; color: var(--on-night-mut); opacity: .8; max-width: 34ch; line-height: 1.55; }
 
@@ -134,24 +137,22 @@
     font-family: var(--mono);
     font-size: 12.5px;
     line-height: 2.05;
-    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--surface);
     color: var(--body);
-    border: 1px solid rgba(244,241,234,.13);
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     padding: 22px 24px 20px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 2px 6px rgba(0,0,0,.35), 0 28px 70px -24px rgba(0,0,0,.7);
+    box-shadow: 0 20px 50px -28px rgba(0,0,0,.65);
     position: relative;
   }
   .receipt::after { content: none; }
   .receipt + .receipt { margin-top: 26px; }
-  .receipt { transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s; }
-  .receipt:hover { transform: rotate(0deg) translateY(-4px) scale(1.015); box-shadow: 0 2px 4px rgba(0,0,0,.18), 0 28px 60px -18px rgba(0,0,0,.5); }
+  .receipt { transition: border-color .25s, transform .3s cubic-bezier(.2,.8,.2,1); }
+  .receipt:hover { border-color: var(--border-hi); transform: rotate(0deg) translateY(-2px); }
   .receipt .hash, .receipt .row .k { color: rgba(244,241,234,.38); }
   .receipt .r-head {
     display: flex; justify-content: space-between;
-    border-bottom: 1px dashed rgba(244,241,234,.2);
+    border-bottom: 1px solid var(--border);
     padding-bottom: 8px; margin-bottom: 10px;
     color: var(--ink); font-weight: 500; letter-spacing: 0.02em;
   }
@@ -160,6 +161,12 @@
   .receipt .row .v { color: var(--body); text-align: right; }
   .receipt .ok, .receipt .row .v.ok { color: var(--green); font-weight: 500; }
   .receipt .no, .receipt .row .v.no { color: var(--red); font-weight: 500; }
+  .receipt .row .v.ok, .receipt .row .v.no {
+    font-size: 11px; letter-spacing: .06em; line-height: 1.6;
+    padding: 2px 9px; border-radius: 5px; align-self: center;
+  }
+  .receipt .row .v.ok { background: rgba(74,168,118,.12); border: 1px solid rgba(74,168,118,.3); }
+  .receipt .row .v.no { background: rgba(214,118,98,.1); border: 1px solid rgba(214,118,98,.3); }
   .receipt .hash { color: var(--faint); font-size: 11.5px; }
   .receipt.blocked { transform: rotate(0.6deg); }
   .receipt.executed { transform: rotate(-0.5deg); }
@@ -201,7 +208,7 @@
   @media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none; } }
 
   /* ---------- sections ---------- */
-  section { padding: 88px 0; border-bottom: 1px solid var(--rule); }
+  section { padding: 104px 0; border-bottom: 1px solid var(--rule); }
   @media (max-width: 640px) { section { padding: 64px 0; } }
   .sec-label {
     font-family: var(--mono);
@@ -241,13 +248,12 @@
     font-family: var(--mono);
     font-size: 13px;
     line-height: 1.95;
-    background: #0b0a08;
+    background: #0c0b08;
     color: #c9c4b8;
-    border: 1px solid rgba(244,241,234,.08);
-    border-radius: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
     padding: 26px 30px;
     overflow-x: auto;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.04), inset 0 0 60px rgba(0,0,0,.4);
   }
   .term .ok { color: #79c796; }
   .term .dim { color: #6e6a5e; }
@@ -273,14 +279,13 @@
   .props { margin-top: 52px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   @media (max-width: 820px) { .props { grid-template-columns: 1fr; } }
   .prop {
-    background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.012));
-    border: 1px solid rgba(244,241,234,.1);
-    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
     padding: 28px 26px 30px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
-    transition: border-color .25s, transform .25s;
+    transition: border-color .25s, background .25s;
   }
-  .prop:hover { border-color: rgba(74,168,118,.4); transform: translateY(-2px); }
+  .prop:hover { border-color: rgba(74,168,118,.45); background: var(--surface-2); }
   .prop h3 { font-family: var(--serif); font-size: 24px; font-weight: 500; color: var(--ink); margin-bottom: 12px; }
   .prop p { font-size: 15px; line-height: 1.7; color: var(--muted); }
 
@@ -312,14 +317,13 @@
   .whos { margin-top: 48px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   @media (max-width: 820px) { .whos { grid-template-columns: 1fr; } }
   .who {
-    background: linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.012));
-    border: 1px solid rgba(244,241,234,.1);
-    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
     padding: 26px 24px 28px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
-    transition: border-color .25s, transform .25s;
+    transition: border-color .25s, background .25s;
   }
-  .who:hover { border-color: rgba(74,168,118,.4); transform: translateY(-2px); }
+  .who:hover { border-color: rgba(74,168,118,.45); background: var(--surface-2); }
   .who h3 { font-family: var(--serif); font-size: 21px; font-weight: 500; color: var(--ink); margin-bottom: 10px; }
   .who p { font-size: 14.5px; color: var(--muted); }
 
@@ -329,14 +333,13 @@
   .about-grid .honest { font-size: 16.5px; line-height: 1.78; }
   .about-grid .honest a { color: var(--green-deep); text-decoration-color: var(--rule-dark); text-underline-offset: 3px; }
   .about-card {
-    background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015));
-    border: 1px solid rgba(244,241,234,.12);
-    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
     padding: 28px 30px;
     font-size: 14px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 24px 60px -30px rgba(0,0,0,.6);
   }
-  .about-card .line { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px dashed var(--rule); }
+  .about-card .line { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .about-card .line:last-child { border-bottom: none; }
   .about-card .k { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); padding-top: 3px; }
   .about-card .v { text-align: right; color: var(--ink); font-weight: 500; }
@@ -366,12 +369,11 @@
   .hero-band { border-top: 1px solid var(--rule); }
   .diagram {
     margin-top: 52px;
-    background: linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
-    border: 1px solid rgba(244,241,234,.1);
-    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
     padding: 20px 12px 12px;
     overflow-x: auto;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
   }
   .diagram svg { display: block; width: 100%; min-width: 760px; height: auto; }
   .diagram-cap {
