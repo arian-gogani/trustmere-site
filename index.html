@@ -231,29 +231,63 @@
   .lede { margin-top: 18px; font-size: 17px; color: var(--muted); max-width: 58ch; }
 
   /* how it works */
-  .phases { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--rule); }
+  .phases { margin-top: 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; counter-reset: ph; }
   @media (max-width: 820px) { .phases { grid-template-columns: 1fr; } }
-  .phase { padding: 32px 28px 36px 0; border-top: 2px solid transparent; }
-  .phase + .phase { border-left: 1px solid var(--rule); padding-left: 28px; }
-  @media (max-width: 820px) {
-    .phase + .phase { border-left: none; padding-left: 0; border-top: 1px solid var(--rule); }
+  .phase {
+    counter-increment: ph;
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 26px 26px 30px;
+    transition: border-color .25s;
   }
-  .phase .tag { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; color: var(--green); margin-bottom: 14px; }
-  .phase h3 { font-family: var(--sans); font-size: 16.5px; font-weight: 600; color: var(--ink); margin-bottom: 10px; line-height: 1.4; }
+  .phase:hover { border-color: var(--border-hi); }
+  .phase::after {
+    content: counter(ph, decimal-leading-zero);
+    position: absolute; top: 22px; right: 24px;
+    font-family: var(--mono); font-size: 13px; color: var(--faint);
+  }
+  .phase:not(:last-child)::before {
+    content: ""; position: absolute; right: -16px; top: 50%;
+    width: 9px; height: 9px; margin-top: -5px;
+    border-top: 1.5px solid var(--green); border-right: 1.5px solid var(--green);
+    transform: rotate(45deg); z-index: 2;
+  }
+  @media (max-width: 820px) { .phase:not(:last-child)::before { display: none; } }
+  .phase .tag { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.14em; color: var(--green); margin-bottom: 18px; }
+  .phase .glyph { margin-bottom: 18px; }
+  .phase h3 { font-family: var(--sans); font-size: 16.5px; font-weight: 600; color: var(--ink); margin-bottom: 10px; line-height: 1.45; }
   .phase p { font-size: 14.5px; line-height: 1.7; color: var(--muted); }
 
   /* terminal */
   .term {
     margin-top: 56px;
     font-family: var(--mono);
-    font-size: 13px;
-    line-height: 1.95;
+    font-size: 13.5px;
+    line-height: 2.0;
     background: #0c0b08;
     color: #c9c4b8;
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 26px 30px;
+    border-radius: 10px;
+    padding: 64px 32px 28px;
     overflow-x: auto;
+    position: relative;
+  }
+  .term::before {
+    content: "";
+    position: absolute; top: 0; left: 0; right: 0; height: 44px;
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(circle 5px at 26px 22px, #37332a 99%, transparent),
+      radial-gradient(circle 5px at 46px 22px, #37332a 99%, transparent),
+      radial-gradient(circle 5px at 66px 22px, #37332a 99%, transparent);
+  }
+  .term::after {
+    content: "latebind \00b7 demo.py";
+    position: absolute; top: 14px; left: 0; right: 0;
+    text-align: center;
+    font-size: 11.5px; letter-spacing: .06em; color: var(--faint);
   }
   .term .ok { color: #79c796; }
   .term .dim { color: #6e6a5e; }
@@ -346,6 +380,35 @@
   .about-card .v a { color: var(--green-deep); text-decoration: none; }
   .about-card .v a:hover { text-decoration: underline; }
 
+  .xwalk { margin-top: 44px; border-top: 1px solid var(--rule); }
+  .xrow {
+    display: grid; grid-template-columns: 160px 1fr 1.35fr; gap: 28px;
+    padding: 18px 0; border-bottom: 1px solid var(--rule);
+    font-size: 14.5px; align-items: baseline;
+  }
+  @media (max-width: 820px) { .xrow { grid-template-columns: 1fr; gap: 6px; } .xrow.xhead { display: none; } }
+  .xrow.xhead span { font-family: var(--mono); font-size: 10.5px; letter-spacing: .14em; color: var(--faint); }
+  .xchip {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink);
+    border: 1px solid var(--rule-dark); border-radius: 5px;
+    background: var(--surface); padding: 2px 9px; justify-self: start; white-space: nowrap;
+  }
+  .xrow .ask { color: var(--body); }
+  .xrow .ans { color: var(--muted); }
+  .xnote { margin-top: 18px; font-family: var(--mono); font-size: 12px; color: var(--faint); }
+  .attacks { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 820px) { .attacks { grid-template-columns: 1fr; } }
+  .attack {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 22px 22px 24px;
+    transition: border-color .25s;
+  }
+  .attack:hover { border-color: rgba(214,118,98,.4); }
+  .attack .n { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: var(--red); margin-bottom: 12px; }
+  .attack p { font-size: 14.5px; line-height: 1.65; color: var(--muted); }
+  .attack b { color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px; }
   .glyph { width: 44px; height: 44px; display: block; margin-bottom: 16px; color: var(--ink); }
   .glyph path, .glyph rect, .glyph circle { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
   .glyph .acc { stroke: var(--green); }
@@ -586,11 +649,14 @@
   <div class="wrap">
     <div class="sec-label"><b>05</b> Verify it yourself</div>
     <h2>The evidence pack is a runnable implementation.</h2>
-    <p class="lede">A signed mandate, the local enforcer, the receipt chain, and reconciliation, with a full
-    test suite. Change one refund by a cent and watch verification fail. Replay a consumed approval and watch
-    it block. Find the refund that never had a receipt. It includes an MCP server, so any agent that speaks
-    MCP can be put behind signed limits in one config line. Verifies offline with public keys only. No
-    account, no trust in us required.</p>
+    <p class="lede">A signed mandate, the local enforcer, the receipt chain, and reconciliation, with a
+    full test suite. Plus an MCP server, so any agent that speaks MCP goes behind signed limits in one
+    config line. Then attack it:</p>
+    <div class="attacks">
+      <div class="attack"><div class="n">ATTACK 01</div><p><b>Change one refund by a cent.</b> Verification fails on the altered receipt.</p></div>
+      <div class="attack"><div class="n">ATTACK 02</div><p><b>Replay a consumed approval.</b> Blocked, and the block itself is a signed receipt.</p></div>
+      <div class="attack"><div class="n">ATTACK 03</div><p><b>Delete a receipt from the chain.</b> The gap is detected; the chain refuses to verify.</p></div>
+    </div>
     <div class="diagram"><div class="diagram-cap">Fig. 3 &#183; verification runs offline, against public keys</div><svg viewBox="0 0 900 150" role="img" aria-label="Offline verification: public key, chain, pass"><g fill="none" stroke="var(--body)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" opacity=".9"><circle cx="52" cy="62" r="11"/><path d="M63 62 H106 M92 62 V74 M102 62 V78"/></g><text x="30" y="118" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--faint)">public keys only</text><path d="M130 62 H172" stroke="var(--green)" stroke-width="1.2" fill="none"/><path d="M172 58 L180 62 L172 66 Z" fill="var(--green)"/><rect x="200" y="42" width="96" height="40" rx="6" fill="var(--surface-2)" stroke="var(--rule-dark)"/><text x="248" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--body)">r#000140</text><rect x="330" y="42" width="96" height="40" rx="6" fill="var(--surface-2)" stroke="var(--rule-dark)"/><text x="378" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--body)">r#000141</text><rect x="460" y="42" width="96" height="40" rx="6" fill="var(--surface-2)" stroke="var(--rule-dark)"/><text x="508" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--body)">r#000142</text><path d="M296 62 H324" stroke="var(--green)" stroke-width="1.2" fill="none"/><path d="M324 58 L330 62 L324 66 Z" fill="var(--green)"/><path d="M426 62 H454" stroke="var(--green)" stroke-width="1.2" fill="none"/><path d="M454 58 L460 62 L454 66 Z" fill="var(--green)"/><text x="200" y="118" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--faint)">every link recomputed</text><path d="M556 62 H598" stroke="var(--green)" stroke-width="1.2" fill="none"/><path d="M598 58 L606 62 L598 66 Z" fill="var(--green)"/><rect x="620" y="42" width="128" height="40" rx="6" fill="rgba(74,168,118,.1)" stroke="rgba(74,168,118,.45)"/><text x="684" y="66" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="var(--green)">PASS &#10003;</text><text x="620" y="118" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--faint)">no account, no trust in us</text></svg></div>
     <div class="cta-row" style="margin-top: 32px">
       <a class="btn" href="mailto:goganiarian@gmail.com?subject=Latebind%20evidence%20pack">Request the evidence pack</a>
@@ -602,19 +668,18 @@
   <div class="wrap">
     <div class="sec-label"><b>06</b> Mapped to published review questions</div>
     <h2>The questions reviewers ask, answered in mechanism form.</h2>
-    <div class="fine">
-      <p>AIUC-1, the published AI-agent underwriting standard used by Lloyd's-backed coverage, names its
-      evidence items. Latebind's mechanisms generate evidence those items describe: pre-execution
-      authorization hooks <span class="item">B006.3</span>, rate limits and transaction caps with circuit
-      breakers <span class="item">D003.2</span>, tool-call audit logs <span class="item">D003.3</span>,
-      authorization records linked to execution <span class="item">E015.2</span>, and cryptographic hashing
-      with append-only integrity where gaps, omissions and reordering are detectable
-      <span class="item">E015.4</span>.</p>
-      <p>The CSA's agentic controls ask for pre-approval gates, just-in-time scoped permissions, and chain
-      of custody for automated actions; signed one-shot mandates and chained receipts are those answers as
-      running code. To be precise: this is evidence-generating tooling for named items, not a certification
-      claim.</p>
+    <p class="lede">AIUC-1, the published underwriting standard behind Lloyd's-backed agent coverage,
+    names its evidence items. The CSA's agentic controls name theirs. This is what each one gets:</p>
+    <div class="xwalk">
+      <div class="xrow xhead"><span>ITEM</span><span>WHAT THE REVIEWER ASKS FOR</span><span>WHAT LATEBIND EMITS</span></div>
+      <div class="xrow"><span class="xchip">AIUC-1 B006.3</span><span class="ask">Pre-execution authorization hooks</span><span class="ans">The gate: every action checked against the signed mandate before it runs</span></div>
+      <div class="xrow"><span class="xchip">AIUC-1 D003.2</span><span class="ask">Transaction caps and circuit breakers</span><span class="ans">Per-action, daily, velocity, and per-recipient caps, enforced locally</span></div>
+      <div class="xrow"><span class="xchip">AIUC-1 D003.3</span><span class="ask">Tool-call audit logs</span><span class="ans">Signed, hash-chained receipts for every action, including the blocks</span></div>
+      <div class="xrow"><span class="xchip">AIUC-1 E015.2</span><span class="ask">Authorization records linked to execution</span><span class="ans">Each receipt binds the approval to the exact action it authorized, consumed on use</span></div>
+      <div class="xrow"><span class="xchip">AIUC-1 E015.4</span><span class="ask">Append-only integrity, gaps detectable</span><span class="ans">Edit, delete, or reorder one receipt and chain verification fails</span></div>
+      <div class="xrow"><span class="xchip">CSA agentic</span><span class="ask">Chain of custody for automated actions</span><span class="ans">Receipts carry the authority that approved each action, verifiable by third parties</span></div>
     </div>
+    <p class="xnote">Evidence-generating tooling for named items. Not a certification claim.</p>
   </div>
 </section>
 
