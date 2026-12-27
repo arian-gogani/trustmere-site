@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'none'">
+  <title>Refund check</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b1b1b;
+      --muted: #4a4a4a;
+      --line: #cfcfcf;
+      --paper: #f7f6f2;
+      --card: #ffffff;
+      --problem: #8a1f1f;
+      --unclear: #6a4b00;
+      --ok: #1d5a32;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 46rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 0.75rem;
+    }
+    p { margin: 0 0 0.85rem; }
+    .lead { color: var(--muted); }
+    .drops {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+      margin: 1rem 0;
+    }
+    .drop {
+      background: var(--card);
+      border: 2px dashed var(--line);
+      border-radius: 0.6rem;
+      padding: 1rem;
+      min-height: 7.5rem;
+    }
+    .drop.over { border-color: #333; background: #f0eee6; }
+    .drop h2 {
+      font-size: 1.05rem;
+      margin: 0 0 0.4rem;
+    }
+    .drop p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+    .drop .name {
+      margin-top: 0.55rem;
+      color: var(--ink);
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      overflow-wrap: anywhere;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.4rem 0 1.1rem;
+    }
+    button {
+      font: inherit;
+      font-size: 1rem;
+      padding: 0.65rem 0.95rem;
+      border: 1px solid #222;
+      background: #222;
+      color: #fff;
+      border-radius: 0.4rem;
+      min-height: 2.75rem;
+    }
+    button.secondary {
+      background: #fff;
+      color: #222;
+    }
+    button:disabled {
+      opacity: 0.45;
+    }
+    #status {
+      min-height: 1.4rem;
+      color: var(--muted);
+    }
+    #result {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 0.6rem;
+      padding: 1rem;
+      display: none;
+    }
+    #result.visible { display: block; }
+    #result h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+    .counts { margin: 0 0 0.8rem; }
+    .counts div { margin: 0.15rem 0; }
+    h3 { font-size: 1rem; margin: 1rem 0 0.4rem; }
+    ol, ul { margin: 0.2rem 0 0.4rem; padding-left: 1.2rem; }
+    li { margin: 0.25rem 0; overflow-wrap: anywhere; }
+    .kind-problem { color: var(--problem); }
+    .kind-unclear { color: var(--unclear); }
+    .kind-ok { color: var(--ok); }
+    footer {
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    footer p { margin: 0 0 0.55rem; }
+    @media (min-width: 720px) {
+      main { padding: 2rem 1.5rem 3rem; }
+      h1 { font-size: 1.7rem; }
+      .drops { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Which refunds did your agent make, who allowed them, and does the money agree?</h1>
+    <p class="lead">Drop a Stripe or Shopify refund list and the agent log. This page runs in your browser. Nothing is sent.</p>
+
+    <div class="drops">
+      <div class="drop" id="drop-refunds" data-role="refunds">
+        <h2>Refund list</h2>
+        <p>Stripe list refunds JSON, or Shopify GraphQL orders with refunds.</p>
+        <div class="name" id="refunds-name">No file yet</div>
+      </div>
+      <div class="drop" id="drop-log" data-role="log">
+        <h2>Agent log</h2>
+        <p>JSON lines or CSV: action, refund, amount, limit, who approved.</p>
+        <div class="name" id="log-name">No file yet</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" id="try-sample">Try it with made-up data</button>
+      <button type="button" id="save-result" class="secondary" disabled>Save this result</button>
+    </div>
+    <p id="status"></p>
+    <div id="result"></div>
+
+    <footer>
+      <p>This page cannot show who really caused a refund. It cannot show whether the refund list or the agent log is complete. It cannot show that a named approver is a real person. A clean report means the two files you provided line up. It does not mean the files are the full truth.</p>
+      <p>Made by Latebind.</p>
+    </footer>
+  </main>
+
+  <script type="application/json" id="sample-stripe-refunds">{
+  "object": "list",
+  "url": "/v1/refunds",
+  "has_more": false,
+  "data": [
+    {
+      "id": "re_fake_ok_01",
+      "object": "refund",
+      "amount": 2500,
+      "charge": "ch_fake_01",
+      "created": 1766232000,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_01"},
+      "payment_intent": "pi_fake_01",
+      "reason": "requested_by_customer",
+      "status": "succeeded"
+    },
+    {
+      "id": "re_fake_ok_02",
+      "object": "refund",
+      "amount": 1800,
+      "charge": "ch_fake_02",
+      "created": 1766235600,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_02"},
+      "payment_intent": "pi_fake_02",
+      "reason": "requested_by_customer",
+      "status": "succeeded"
+    },
+    {
+      "id": "re_fake_part_a",
+      "object": "refund",
+      "amount": 1000,
+      "charge": "ch_fake_03",
+      "created": 1766239200,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_03"},
+      "payment_intent": "pi_fake_03",
+      "reason": "requested_by_customer",
+      "status": "succeeded"
+    },
+    {
+      "id": "re_fake_part_b",
+      "object": "refund",
+      "amount": 1000,
+      "charge": "ch_fake_03",
+      "created": 1766242800,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_03"},
+      "payment_intent": "pi_fake_03",
+      "reason": "requested_by_customer",
+      "status": "succeeded"
+    },
+    {
+      "id": "re_fake_pending",
+      "object": "refund",
+      "amount": 900,
+      "charge": "ch_fake_05",
+      "created": 1766246400,
+      "currency": "usd",
+      "metadata": {},
+      "payment_intent": "pi_fake_05",
+      "reason": null,
+      "status": "pending"
+    },
+    {
+      "id": "re_fake_failed",
+      "object": "refund",
+      "amount": 700,
+      "charge": "ch_fake_06",
+      "created": 1766250000,
+      "currency": "usd",
+      "metadata": {},
+      "payment_intent": "pi_fake_06",
+      "reason": null,
+      "status": "failed"
+    },
+    {
+      "id": "re_fake_orphan",
+      "object": "refund",
+      "amount": 4200,
+      "charge": "ch_fake_07",
+      "created": 1766253600,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_07"},
+      "payment_intent": "pi_fake_07",
+      "reason": "requested_by_customer",
+      "status": "succeeded"
+    },
+    {
+      "id": "re_fake_twice_a",
+      "object": "refund",
+      "amount": 1500,
+      "charge": "ch_fake_08",
+      "created": 1766257200,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_08"},
+      "payment_intent": "pi_fake_08",
+      "reason": "duplicate",
+      "status": "succeeded"
+    },
+    {
+      "id": "re_fake_twice_b",
+      "object": "refund",
+      "amount": 800,
+      "charge": "ch_fake_09",
+      "created": 1766260800,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_09"},
+      "payment_intent": "pi_fake_09",
+      "reason": "duplicate",
+      "status": "succeeded"
+    },
+    {
+      "id": "re_fake_noapproval",
+      "object": "refund",
+      "amount": 2200,
+      "charge": "ch_fake_10",
+      "created": 1766264400,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_10"},
+      "payment_intent": "pi_fake_10",
+      "reason": "requested_by_customer",
+      "status": "succeeded"
+    },
+    {
+      "id": "re_fake_amountdiff",
+      "object": "refund",
+      "amount": 3000,
+      "charge": "ch_fake_11",
+      "created": 1766268000,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_11"},
+      "payment_intent": "pi_fake_11",
+      "reason": "requested_by_customer",
+      "status": "succeeded"
+    },
+    {
+      "id": "re_fake_ok_03",
+      "object": "refund",
+      "amount": 1100,
+      "charge": "ch_fake_12",
+      "created": 1766271600,
+      "currency": "usd",
+      "metadata": {"order_id": "ord_fake_12"},
+      "payment_intent": "pi_fake_12",
+      "reason": "requested_by_customer",
+      "status": "succeeded"
+    }
+  ]
+}</script>
+  <script type="application/json" id="sample-stripe-log">{"action_id": "act_ok_01", "refund_id": "re_fake_ok_01", "charge": "ch_fake_01", "order": "ord_fake_01", "amount": 2500, "currency": "usd", "time": 1766231900, "limit": 5000, "approved_by": "sam.lee", "approved_at": 1766231800, "approved_amount": 2500}
+{"action_id": "act_ok_02", "refund_id": "", "charge": "ch_fake_02", "order": "ord_fake_02", "amount": 1800, "currency": "usd", "time": 1766235500, "limit": 5000, "approved_by": "sam.lee", "approved_at": 1766235400, "approved_amount": 1800}
+{"action_id": "act_part_a", "refund_id": "", "charge": "ch_fake_03", "order": "ord_fake_03", "amount": 1000, "currency": "usd", "time": 1766239100, "limit": 5000, "approved_by": "sam.lee", "approved_at": 1766239000, "approved_amount": 1000}
+{"action_id": "act_part_b", "refund_id": "", "charge": "ch_fake_03", "order": "ord_fake_03", "amount": 1000, "currency": "usd", "time": 1766242700, "limit": 5000, "approved_by": "sam.lee", "approved_at": 1766242600, "approved_amount": 1000}
+{"action_id": "act_twice", "refund_id": "re_fake_twice_a", "charge": "ch_fake_08", "order": "ord_fake_08", "amount": 1500, "currency": "usd", "time": 1766257100, "limit": 5000, "approved_by": "sam.lee", "approved_at": 1766257000, "approved_amount": 1500}
+{"action_id": "act_twice", "refund_id": "re_fake_twice_b", "charge": "ch_fake_09", "order": "ord_fake_09", "amount": 800, "currency": "usd", "time": 1766260700, "limit": 5000, "approved_by": "sam.lee", "approved_at": 1766260600, "approved_amount": 800}
+{"action_id": "act_noapproval", "refund_id": "re_fake_noapproval", "charge": "ch_fake_10", "order": "ord_fake_10", "amount": 2200, "currency": "usd", "time": 1766264300, "limit": 5000, "approved_by": "", "approved_at": "", "approved_amount": ""}
+{"action_id": "act_amountdiff", "refund_id": "re_fake_amountdiff", "charge": "ch_fake_11", "order": "ord_fake_11", "amount": 2500, "currency": "usd", "time": 1766267900, "limit": 5000, "approved_by": "sam.lee", "approved_at": 1766267800, "approved_amount": 3000}
+{"action_id": "act_ok_03", "refund_id": "re_fake_ok_03", "charge": "ch_fake_12", "order": "ord_fake_12", "amount": 1100, "currency": "usd", "time": 1766271500, "limit": 5000, "approved_by": "sam.lee", "approved_at": 1766271400, "approved_amount": 1100}
+{"action_id": "act_ghost", "refund_id": "re_fake_missing", "charge": "ch_fake_99", "order": "ord_fake_99", "amount": 600, "currency": "usd", "time": 1766272000, "limit": 5000, "approved_by": "sam.lee", "approved_at": 1766271900, "approved_amount": 600}
+</script>
+
+  <script id="checker">
+(function (root) {
+  "use strict";
+
+  var SUCCEEDED = "succeeded";
+  var PENDING_STATUSES = { pending: true, requires_action: true };
+  var FAILED_STATUSES = { failed: true, canceled: true };
+  var NO_TRANSACTION = "no_transaction";
+  var SHOPIFY_PENDING_TX = { PENDING: true, AWAITING_RESPONSE: true };
+  var SHOPIFY_FAILED_TX = { FAILURE: true, ERROR: true };
+  var SHOPIFY_SUCCESS_TX = "SUCCESS";
+  var SHOPIFY_REFUND_KIND = "REFUND";
+  var STORE_CREDIT_GATEWAY = "shopify_store_credit";
+  var ZERO_DECIMAL_CURRENCIES = {
+    bif: true, clp: true, djf: true, gnf: true, isk: true, jpy: true, kmf: true,
+    krw: true, pyg: true, rwf: true, ugx: true, uyi: true, vnd: true, vuv: true,
+    xaf: true, xof: true, xpf: true
+  };
+  var THREE_DECIMAL_CURRENCIES = {
+    bhd: true, iqd: true, jod: true, kwd: true, lyd: true, omr: true, tnd: true
+  };
+
+  var KIND_NO_RECORD = "refund_with_no_agent_record";
+  var KIND_NO_REFUND = "agent_record_with_no_succeeded_refund";
+  var KIND_TWO_REFUNDS = "two_refunds_for_one_action";
+  var KIND_AMOUNT = "amount_or_currency_differs";
+  var KIND_OVER_LIMIT = "over_the_limit";
+  var KIND_APPROVAL_MISSING = "approval_missing";
+  var KIND_APPROVAL_LATE = "approval_later_than_refund";
+  var KIND_APPROVAL_AMOUNT = "approval_for_another_amount";
+  var KIND_UNCLEAR = "unclear_match";
+  var KIND_UNKNOWN = "unknown";
+  var KIND_NO_MONEY = "recorded_but_no_money_moved";
+  var KIND_STORE_CREDIT = "store_credit";
+
+  function asInt(value) {
+    if (value === null || value === undefined || value === "") return null;
+    if (typeof value === "boolean") return null;
+    if (typeof value === "number") {
+      if (!isFinite(value) || Math.floor(value) !== value) return null;
+      return value;
+    }
+    var text = String(value).trim();
+    if (!text) return null;
+    if (!/^[+-]?\d+$/.test(text)) return null;
+    var n = Number(text);
+    if (!isFinite(n)) return null;
+    return n;
+  }
+
+  function asText(value) {
+    if (value === null || value === undefined) return null;
+    var text = String(value).trim();
+    return text ? text : null;
+  }
+
+  function asCurrency(value) {
+    var text = asText(value);
+    return text ? text.toLowerCase() : null;
+  }
+
+  function currencyExponent(currency) {
+    if (!currency) return 2;
+    var code = String(currency).toLowerCase();
+    if (ZERO_DECIMAL_CURRENCIES[code]) return 0;
+    if (THREE_DECIMAL_CURRENCIES[code]) return 3;
+    return 2;
+  }
+
+  function decimalAmountToMinorUnits(value, currency) {
+    if (value === null || value === undefined || value === "") return null;
+    if (typeof value === "boolean") return null;
+    if (currency === null || currency === undefined) return null;
+    var text = String(value).trim();
+    if (!text) return null;
+    var match = text.match(/^([+-]?)(\d+)(?:\.(\d+))?$/);
+    if (!match) return null;
+    var sign = match[1] === "-" ? -1 : 1;
+    var whole = match[2];
+    var frac = match[3] || "";
+    var exp = currencyExponent(currency);
+    if (frac.length > exp) {
+      if (/[^0]/.test(frac.slice(exp))) return null;
+      frac = frac.slice(0, exp);
+    }
+    while (frac.length < exp) frac += "0";
+    var digits = (whole + frac).replace(/^0+(?=\d)/, "");
+    var n = Number(digits);
+    if (!isFinite(n)) return null;
+    return sign * n;
+  }
+
+  function asAmount(value, currency) {
+    if (value === null || value === undefined || value === "") return null;
+    if (typeof value === "boolean") return null;
+    if (typeof value === "number") {
+      if (!isFinite(value)) return null;
+      if (Math.floor(value) === value) return value;
+      return decimalAmountToMinorUnits(String(value), currency);
+    }
+    var text = String(value).trim();
+    if (!text) return null;
+    if (text.indexOf(".") !== -1) return decimalAmountToMinorUnits(text, currency);
+    var asWhole = asInt(text);
+    if (asWhole !== null) return asWhole;
+    return decimalAmountToMinorUnits(text, currency);
+  }
+
+  function parseTime(value) {
+    if (value === null || value === undefined || value === "") return null;
+    if (typeof value === "boolean") return null;
+    if (typeof value === "number" && isFinite(value)) return Math.trunc(value);
+    var text = String(value).trim();
+    if (!text) return null;
+    if (/^\d+$/.test(text)) return parseInt(text, 10);
+    var iso = text.replace(/Z/g, "+00:00").replace(" ", "T");
+    var hasTz = /[+-]\d{2}:\d{2}$/.test(iso);
+    if (!hasTz) {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) iso += "T00:00:00+00:00";
+      else iso += "+00:00";
+    }
+    var ms = Date.parse(iso);
+    if (isNaN(ms)) return null;
+    return Math.trunc(ms / 1000);
+  }
+
+  function idFromExpandable(value) {
+    if (value === null || value === undefined || value === "") return null;
+    if (typeof value === "object" && !Array.isArray(value)) return asText(value.id);
+    return asText(value);
+  }
+
+  function connectionNodes(value) {
+    if (value === null || value === undefined) return [];
+    if (Array.isArray(value)) return value;
+    if (typeof value !== "object") return [];
+    if (Array.isArray(value.nodes)) return value.nodes;
+    if (Array.isArray(value.edges)) {
+      var nodes = [];
+      for (var i = 0; i < value.edges.length; i++) {
+        var edge = value.edges[i];
+        if (edge && typeof edge === "object" && edge.node && typeof edge.node === "object") {
+          nodes.push(edge.node);
+        }
+      }
+      return nodes;
+    }
+    return [];
+  }
+
+  function moneyFromSet(moneySet) {
+    if (!moneySet || typeof moneySet !== "object") return [null, null];
+    var keys = ["presentmentMoney", "shopMoney"];
+    for (var i = 0; i < keys.length; i++) {
+      var money = moneySet[keys[i]];
+      if (money && typeof money === "object" && money.amount !== null && money.amount !== undefined && money.amount !== "") {
+        return [money.amount, asCurrency(money.currencyCode)];
+      }
+    }
+    return [null, null];
+  }
+
+  function looksLikeShopifyRefund(item) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) return false;
+    var refundId = asText(item.id) || "";
+    if (refundId.indexOf("gid://shopify/Refund/") === 0) return true;
+    if ("totalRefundedSet" in item || "createdAt" in item) return true;
+    return false;
+  }
+
+  function looksLikeShopify(raw) {
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      if (raw.data && typeof raw.data === "object" && !Array.isArray(raw.data)) {
+        if ("orders" in raw.data || "order" in raw.data) return true;
+      }
+      if ("orders" in raw || "order" in raw) return true;
+      if (looksLikeShopifyRefund(raw)) return true;
+      var refunds = raw.refunds;
+      if (Array.isArray(refunds) && refunds.length && looksLikeShopifyRefund(refunds[0])) return true;
+      if (refunds && typeof refunds === "object" && !Array.isArray(refunds) && (refunds.nodes || refunds.edges)) {
+        return true;
+      }
+    }
+    if (Array.isArray(raw) && raw.length) {
+      var first = raw[0];
+      if (looksLikeShopifyRefund(first)) return true;
+      if (first && typeof first === "object" && ("refunds" in first || String(first.id || "").indexOf("gid://shopify/Order/") === 0)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function looksLikeStripe(raw) {
+    if (raw && typeof raw === "object" && !Array.isArray(raw) && raw.object === "list") return true;
+    if (raw && typeof raw === "object" && !Array.isArray(raw) && raw.object === "refund") return true;
+    if (raw && typeof raw === "object" && !Array.isArray(raw) && "refunds" in raw && "agent_log" in raw) {
+      var inner = raw.refunds;
+      if (inner && typeof inner === "object" && !Array.isArray(inner) && inner.object === "list") return true;
+      if (Array.isArray(inner) && inner.length && inner[0] && typeof inner[0] === "object") {
+        return inner[0].object === "refund" || String(inner[0].id || "").indexOf("re_") === 0;
+      }
+    }
+    if (Array.isArray(raw) && raw.length && raw[0] && typeof raw[0] === "object") {
+      var first = raw[0];
+      if (first.object === "list" || first.object === "refund") return true;
+      if (String(first.id || "").indexOf("re_") === 0) return true;
+      if ("data" in first && first.object === "list") return true;
+    }
+    return false;
+  }
+
+  function detectRefundSource(raw, forced) {
+    var shopify = looksLikeShopify(raw);
+    var stripe = looksLikeStripe(raw);
+    if (forced === "stripe") {
+      if (shopify && !stripe) throw new Error("This file looks like Shopify, not Stripe.");
+      if (!stripe && !shopify) {
+        throw new Error("This file is neither a Stripe refund list nor a Shopify GraphQL orders-with-refunds response.");
+      }
+      return "stripe";
+    }
+    if (forced === "shopify") {
+      if (stripe && !shopify) throw new Error("This file looks like Stripe, not Shopify.");
+      if (!shopify && !stripe) {
+        throw new Error("This file is neither a Stripe refund list nor a Shopify GraphQL orders-with-refunds response.");
+      }
+      return "shopify";
+    }
+    if (shopify && !stripe) return "shopify";
+    if (stripe && !shopify) return "stripe";
+    if (shopify && stripe) {
+      throw new Error("This file matches both Stripe and Shopify shapes.");
+    }
+    throw new Error("This file is neither a Stripe refund list nor a Shopify GraphQL orders-with-refunds response.");
+  }
+
+  function parseJson(text) {
+    return JSON.parse(text);
+  }
+
+  function loadStripeRefundsFromRaw(raw) {
+    var notes = [];
+    var pages;
+    if (raw && typeof raw === "object" && !Array.isArray(raw) && raw.object === "list") {
+      pages = [raw];
+    } else if (Array.isArray(raw)) {
+      pages = raw;
+    } else {
+      throw new Error('Refunds file must be a Stripe list object ({"object": "list", "data": [...]}) or a JSON array of refunds or pages.');
+    }
+    var refunds = [];
+    for (var p = 0; p < pages.length; p++) {
+      var page = pages[p];
+      var items;
+      if (page && typeof page === "object" && !Array.isArray(page) && "data" in page) {
+        if (page.has_more === true) {
+          notes.push({
+            kind: KIND_UNKNOWN,
+            reason: "refund list has has_more true; later pages were not in this file"
+          });
+        }
+        items = page.data || [];
+      } else if (page && typeof page === "object" && !Array.isArray(page) && page.id) {
+        items = [page];
+      } else {
+        throw new Error("Each refunds entry must be a list page or a refund object.");
+      }
+      for (var i = 0; i < items.length; i++) {
+        if (!items[i] || typeof items[i] !== "object" || Array.isArray(items[i])) {
+          throw new Error("Each refund must be a JSON object.");
+        }
+        refunds.push(items[i]);
+      }
+    }
+    return [refunds, notes];
+  }
+
+  function shopifyOrdersFromRaw(raw) {
+    var notes = [];
+    var payload = raw;
+    if (raw && typeof raw === "object" && !Array.isArray(raw) && raw.data && typeof raw.data === "object") {
+      payload = raw.data;
+    }
+    var orders = [];
+    if (payload && typeof payload === "object" && !Array.isArray(payload) && "orders" in payload) {
+      var connection = payload.orders;
+      orders = connectionNodes(connection);
+      if (connection && typeof connection === "object" && !Array.isArray(connection)) {
+        var page = connection.pageInfo;
+        if (page && typeof page === "object" && page.hasNextPage === true) {
+          notes.push({
+            kind: KIND_UNKNOWN,
+            reason: "orders pageInfo hasNextPage true; later pages were not in this file"
+          });
+        }
+      }
+    } else if (payload && typeof payload === "object" && !Array.isArray(payload) && payload.order && typeof payload.order === "object") {
+      orders = [payload.order];
+    } else if (payload && typeof payload === "object" && !Array.isArray(payload) && ("refunds" in payload || String(payload.id || "").indexOf("gid://shopify/Order/") === 0)) {
+      orders = [payload];
+    } else if (Array.isArray(payload)) {
+      orders = payload;
+    } else {
+      throw new Error("Shopify refunds file must be a GraphQL Admin API response for orders with refunds.");
+    }
+    var cleaned = [];
+    for (var i = 0; i < orders.length; i++) {
+      if (!orders[i] || typeof orders[i] !== "object" || Array.isArray(orders[i])) {
+        throw new Error("Each Shopify order must be a JSON object.");
+      }
+      cleaned.push(orders[i]);
+    }
+    return [cleaned, notes];
+  }
+
+  function shopifyRefundsOnOrder(order) {
+    var refunds = order.refunds;
+    if (refunds === null || refunds === undefined) return [];
+    var items = Array.isArray(refunds) ? refunds : connectionNodes(refunds);
+    var result = [];
+    for (var i = 0; i < items.length; i++) {
+      if (!items[i] || typeof items[i] !== "object" || Array.isArray(items[i])) {
+        throw new Error("Each Shopify refund must be a JSON object.");
+      }
+      result.push(items[i]);
+    }
+    return result;
+  }
+
+  function normalizeShopifyRefund(item, order) {
+    var transactions = connectionNodes(item.transactions);
+    var refundTxs = [];
+    for (var i = 0; i < transactions.length; i++) {
+      var tx = transactions[i];
+      if (!tx || typeof tx !== "object") continue;
+      var kind = (asText(tx.kind) || "").toUpperCase();
+      if (kind === SHOPIFY_REFUND_KIND) refundTxs.push(tx);
+    }
+    var money = moneyFromSet(item.totalRefundedSet);
+    var amountRaw = money[0];
+    var currency = money[1];
+    var successTxs = [];
+    var pendingTxs = [];
+    var failedTxs = [];
+    var otherTxs = [];
+    for (var t = 0; t < refundTxs.length; t++) {
+      var status = (asText(refundTxs[t].status) || "").toUpperCase();
+      if (status === SHOPIFY_SUCCESS_TX) successTxs.push(refundTxs[t]);
+      else if (SHOPIFY_PENDING_TX[status]) pendingTxs.push(refundTxs[t]);
+      else if (SHOPIFY_FAILED_TX[status]) failedTxs.push(refundTxs[t]);
+      else otherTxs.push(refundTxs[t]);
+    }
+    var storeCredit = false;
+    for (var g = 0; g < refundTxs.length; g++) {
+      if ((asText(refundTxs[g].gateway) || "") === STORE_CREDIT_GATEWAY) storeCredit = true;
+    }
+    var paidAmount = null;
+    var paidCurrency = currency;
+    var statusOut;
+    var reason = null;
+    if (successTxs.length) {
+      var total = 0;
+      var currencies = {};
+      var readable = true;
+      for (var s = 0; s < successTxs.length; s++) {
+        var txMoney = moneyFromSet(successTxs[s].amountSet);
+        if (txMoney[1]) currencies[txMoney[1]] = true;
+        var minor = decimalAmountToMinorUnits(txMoney[0], txMoney[1] || currency);
+        if (minor === null) {
+          readable = false;
+          break;
+        }
+        total += minor;
+      }
+      if (readable) {
+        paidAmount = total;
+        var currencyKeys = Object.keys(currencies);
+        if (currencyKeys.length === 1) paidCurrency = currencyKeys[0];
+      }
+      statusOut = SUCCEEDED;
+    } else if (!refundTxs.length) {
+      statusOut = NO_TRANSACTION;
+      reason = "recorded, but no money moved";
+      paidAmount = decimalAmountToMinorUnits(amountRaw, currency);
+      paidCurrency = currency;
+    } else if (pendingTxs.length && !failedTxs.length) {
+      statusOut = "pending";
+      var pendingStatuses = {};
+      for (var p = 0; p < pendingTxs.length; p++) pendingStatuses[(asText(pendingTxs[p].status) || "").toUpperCase()] = true;
+      reason = "refund transaction status " + Object.keys(pendingStatuses).sort().join(", ");
+      var pendingMoney = moneyFromSet(pendingTxs[0].amountSet);
+      paidCurrency = pendingMoney[1] || currency;
+      paidAmount = decimalAmountToMinorUnits(pendingMoney[0] !== null ? pendingMoney[0] : amountRaw, paidCurrency);
+    } else if (failedTxs.length) {
+      statusOut = "failed";
+      var failedStatuses = {};
+      for (var f = 0; f < failedTxs.length; f++) failedStatuses[(asText(failedTxs[f].status) || "").toUpperCase()] = true;
+      reason = "refund transaction status " + Object.keys(failedStatuses).sort().join(", ");
+      var failedMoney = moneyFromSet(failedTxs[0].amountSet);
+      paidCurrency = failedMoney[1] || currency;
+      paidAmount = decimalAmountToMinorUnits(failedMoney[0] !== null ? failedMoney[0] : amountRaw, paidCurrency);
+    } else {
+      statusOut = "pending";
+      var otherStatuses = {};
+      var sourceTxs = otherTxs.length ? otherTxs : refundTxs;
+      for (var o = 0; o < sourceTxs.length; o++) otherStatuses[(asText(sourceTxs[o].status) || "UNKNOWN").toUpperCase()] = true;
+      reason = "refund transaction status " + Object.keys(otherStatuses).sort().join(", ");
+      paidAmount = decimalAmountToMinorUnits(amountRaw, currency);
+    }
+    if (paidAmount === null && amountRaw !== null) {
+      paidAmount = decimalAmountToMinorUnits(amountRaw, paidCurrency || currency);
+      paidCurrency = paidCurrency || currency;
+    }
+    var orderId = asText(order.id) || asText(item.order);
+    var created = item.createdAt || item.processedAt;
+    return {
+      id: asText(item.id),
+      amount: paidAmount,
+      currency: paidCurrency,
+      status: statusOut,
+      charge: null,
+      payment_intent: null,
+      created: created,
+      metadata: orderId ? { order_id: orderId } : {},
+      order_name: asText(order.name),
+      note: item.note,
+      staffMember: item.staffMember,
+      store_credit: storeCredit,
+      reason: reason,
+      source: "shopify",
+      raw: item
+    };
+  }
+
+  function loadShopifyRefundsFromRaw(raw) {
+    if (raw && typeof raw === "object" && !Array.isArray(raw) && raw.errors) {
+      throw new Error("Shopify GraphQL response contains errors; refunds were not read.");
+    }
+    var packed = shopifyOrdersFromRaw(raw);
+    var orders = packed[0];
+    var notes = packed[1];
+    var refunds = [];
+    for (var i = 0; i < orders.length; i++) {
+      var items = shopifyRefundsOnOrder(orders[i]);
+      for (var j = 0; j < items.length; j++) {
+        refunds.push(normalizeShopifyRefund(items[j], orders[i]));
+      }
+    }
+    return [refunds, notes];
+  }
+
+  function loadRefundsAutoFromText(text, source) {
+    var raw = parseJson(text);
+    var detected = detectRefundSource(raw, source || null);
+    if (detected === "shopify") {
+      var shop = loadShopifyRefundsFromRaw(raw);
+      return [shop[0], shop[1], "shopify"];
+    }
+    var stripe = loadStripeRefundsFromRaw(raw);
+    return [stripe[0], stripe[1], "stripe"];
+  }
+
+  function normalizeLogRow(row, index) {
+    var charge = asText(row.charge);
+    var order = asText(row.order);
+    var chargeOrOrder = asText(row.charge_or_order);
+    if (!charge && !order && chargeOrOrder) {
+      if (chargeOrOrder.indexOf("ch_") === 0) charge = chargeOrOrder;
+      else order = chargeOrOrder;
+    }
+    var currency = asCurrency(row.currency);
+    return {
+      row: index,
+      action_id: asText(row.action_id),
+      refund_id: asText(row.refund_id),
+      charge: charge,
+      order: order,
+      payment_intent: idFromExpandable(row.payment_intent),
+      amount: asAmount(row.amount, currency),
+      currency: currency,
+      time: parseTime(row.time),
+      time_raw: row.time,
+      limit: asAmount(row.limit, currency),
+      approved_by: asText(row.approved_by),
+      approved_at: parseTime(row.approved_at),
+      approved_at_raw: row.approved_at,
+      approved_amount: asAmount(row.approved_amount, currency),
+      raw: row
+    };
+  }
+
+  function parseCsv(text) {
+    var rows = [];
+    var i = 0;
+    var len = text.length;
+    function readRow() {
+      if (i >= len) return null;
+      var fields = [];
+      var field = "";
+      var inQuotes = false;
+      var started = false;
+      while (i < len) {
+        var c = text.charAt(i);
+        started = true;
+        if (inQuotes) {
+          if (c === '"') {
+            if (text.charAt(i + 1) === '"') {
+              field += '"';
+              i += 2;
+              continue;
+            }
+            inQuotes = false;
+            i += 1;
+            continue;
+          }
+          field += c;
+          i += 1;
+          continue;
+        }
+        if (c === '"') {
+          inQuotes = true;
+          i += 1;
+          continue;
+        }
+        if (c === ",") {
+          fields.push(field);
+          field = "";
+          i += 1;
+          continue;
+        }
+        if (c === "\n") {
+          i += 1;
+          fields.push(field);
+          return fields;
+        }
+        if (c === "\r") {
+          i += 1;
+          if (text.charAt(i) === "\n") i += 1;
+          fields.push(field);
+          return fields;
+        }
+        field += c;
+        i += 1;
+      }
+      if (started) {
+        fields.push(field);
+        return fields;
+      }
+      return null;
+    }
+    var header = readRow();
+    if (!header) return rows;
+    while (true) {
+      var fields = readRow();
+      if (!fields) break;
+      if (fields.length === 1 && fields[0] === "") continue;
+      var row = {};
+      for (var h = 0; h < header.length; h++) row[header[h]] = fields[h] !== undefined ? fields[h] : "";
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function loadAgentLogFromText(text, filename) {
+    var rows = [];
+    var lower = String(filename || "").toLowerCase();
+    var stripped = String(text || "").replace(/^\s+|\s+$/g, "");
+    if (!stripped) return rows;
+    var looksCsv = lower.slice(-4) === ".csv" || (stripped.charAt(0) !== "{" && stripped.charAt(0) !== "[" && stripped.indexOf(",") !== -1 && stripped.split(/\r?\n/)[0].indexOf("action_id") !== -1);
+    if (looksCsv) {
+      var csvRows = parseCsv(text);
+      for (var c = 0; c < csvRows.length; c++) rows.push(normalizeLogRow(csvRows[c], c + 1));
+      return rows;
+    }
+    if (stripped.charAt(0) === "[") {
+      var data = parseJson(stripped);
+      if (!Array.isArray(data)) throw new Error("Agent log JSON array must contain objects.");
+      for (var a = 0; a < data.length; a++) {
+        if (!data[a] || typeof data[a] !== "object" || Array.isArray(data[a])) {
+          throw new Error("Each agent log row must be an object.");
+        }
+        rows.push(normalizeLogRow(data[a], a + 1));
+      }
+      return rows;
+    }
+    var lines = String(text).split(/\n/);
+    var index = 0;
+    for (var L = 0; L < lines.length; L++) {
+      var line = lines[L];
+      if (!line.trim()) continue;
+      index += 1;
+      var row = parseJson(line);
+      if (!row || typeof row !== "object" || Array.isArray(row)) {
+        throw new Error("Each JSON line in the agent log must be an object.");
+      }
+      rows.push(normalizeLogRow(row, index));
+    }
+    return rows;
+  }
+
+  function refundView(item) {
+    var metadata = item.metadata && typeof item.metadata === "object" && !Array.isArray(item.metadata) ? item.metadata : {};
+    var order = asText(metadata.order_id) || asText(metadata.order);
+    var amount = item.amount;
+    var currency = asCurrency(item.currency);
+    var parsedAmount;
+    if (typeof amount === "string" && amount.indexOf(".") !== -1) {
+      parsedAmount = decimalAmountToMinorUnits(amount, currency);
+    } else {
+      parsedAmount = asInt(amount);
+      if (parsedAmount === null) parsedAmount = decimalAmountToMinorUnits(amount, currency);
+    }
+    return {
+      id: asText(item.id),
+      amount: parsedAmount,
+      currency: currency,
+      status: asText(item.status),
+      charge: idFromExpandable(item.charge),
+      payment_intent: idFromExpandable(item.payment_intent),
+      created: parseTime(item.created),
+      created_raw: item.created,
+      order: order,
+      order_name: asText(item.order_name),
+      store_credit: Boolean(item.store_credit),
+      reason: item.source === "shopify" ? asText(item.reason) : null,
+      raw: item
+    };
+  }
+
+  function recordIds(record) {
+    var ids = {};
+    ["charge", "order", "payment_intent"].forEach(function (key) {
+      if (record[key]) ids[record[key]] = true;
+    });
+    return ids;
+  }
+
+  function refundIds(refund) {
+    var ids = {};
+    ["charge", "order", "payment_intent", "order_name"].forEach(function (key) {
+      if (refund[key]) ids[refund[key]] = true;
+    });
+    return ids;
+  }
+
+  function intersects(a, b) {
+    for (var key in a) {
+      if (Object.prototype.hasOwnProperty.call(a, key) && b[key]) return true;
+    }
+    return false;
+  }
+
+  function sameMoneyKey(refund, record) {
+    if (refund.amount === null || record.amount === null) return false;
+    if (refund.currency === null || record.currency === null) return false;
+    if (refund.amount !== record.amount) return false;
+    if (refund.currency !== record.currency) return false;
+    return intersects(refundIds(refund), recordIds(record));
+  }
+
+  function finding(kind, summary, extra) {
+    var item = { kind: kind, summary: summary };
+    extra = extra || {};
+    for (var key in extra) {
+      if (Object.prototype.hasOwnProperty.call(extra, key) && extra[key] !== null && extra[key] !== undefined) {
+        item[key] = extra[key];
+      }
+    }
+    return item;
+  }
+
+  function check(refundItems, records, loadNotes) {
+    var refunds = [];
+    for (var r = 0; r < refundItems.length; r++) refunds.push(refundView(refundItems[r]));
+    var problems = [];
+    var unclear = [];
+    var unknown = loadNotes ? loadNotes.slice() : [];
+    var pendingAndFailed = [];
+    var matched = [];
+    var storeCredit = [];
+    var byId = {};
+
+    for (var i = 0; i < refunds.length; i++) {
+      var refund = refunds[i];
+      if (!refund.id) {
+        unknown.push({
+          kind: KIND_UNKNOWN,
+          reason: "a refund object has no id, so it cannot be matched"
+        });
+        continue;
+      }
+      if (byId[refund.id]) {
+        unknown.push({
+          kind: KIND_UNKNOWN,
+          reason: "refund id " + refund.id + " appears more than once",
+          refund_id: refund.id
+        });
+      }
+      byId[refund.id] = refund;
+      var status = refund.status;
+      if (status === null) {
+        unknown.push({
+          kind: KIND_UNKNOWN,
+          reason: "refund " + refund.id + " has no status",
+          refund_id: refund.id
+        });
+        continue;
+      }
+      if (refund.store_credit) {
+        storeCredit.push({
+          kind: KIND_STORE_CREDIT,
+          refund_id: refund.id,
+          amount: refund.amount,
+          currency: refund.currency,
+          status: status,
+          summary: "refund " + refund.id + " is store credit"
+        });
+      }
+      if (status === NO_TRANSACTION) {
+        problems.push(finding(KIND_NO_MONEY, "refund " + refund.id + " is recorded, but no money moved", {
+          refund_id: refund.id,
+          amount: refund.amount,
+          currency: refund.currency,
+          order: refund.order,
+          reason: refund.reason || "recorded, but no money moved"
+        }));
+        continue;
+      }
+      if (status !== SUCCEEDED) {
+        var apart = {
+          refund_id: refund.id,
+          status: status,
+          amount: refund.amount,
+          currency: refund.currency,
+          charge: refund.charge,
+          bucket: PENDING_STATUSES[status] ? "pending" : FAILED_STATUSES[status] ? "failed" : "other_non_succeeded"
+        };
+        if (refund.reason) apart.reason = refund.reason;
+        pendingAndFailed.push(apart);
+      }
+    }
+
+    var succeeded = [];
+    for (var s = 0; s < refunds.length; s++) {
+      if (refunds[s].id && refunds[s].status === SUCCEEDED) succeeded.push(refunds[s]);
+    }
+
+    var usedRefunds = {};
+    var usedRecords = {};
+    var pairs = [];
+    var recordsByRefundId = {};
+    for (var recI = 0; recI < records.length; recI++) {
+      if (records[recI].refund_id) {
+        if (!recordsByRefundId[records[recI].refund_id]) recordsByRefundId[records[recI].refund_id] = [];
+        recordsByRefundId[records[recI].refund_id].push(records[recI]);
+      }
+    }
+
+    var refundIdKeys = Object.keys(recordsByRefundId);
+    for (var k = 0; k < refundIdKeys.length; k++) {
+      var namedId = refundIdKeys[k];
+      var group = recordsByRefundId[namedId];
+      var namedRefund = byId[namedId];
+      if (!namedRefund) continue;
+      if (namedRefund.status === null) continue;
+      if (namedRefund.status !== SUCCEEDED) {
+        for (var u = 0; u < group.length; u++) usedRecords[group[u].row] = true;
+        continue;
+      }
+      if (group.length > 1) {
+        var candidates = [];
+        for (var g = 0; g < group.length; g++) {
+          candidates.push({ action_id: group[g].action_id, row: group[g].row });
+        }
+        unclear.push(finding(KIND_UNCLEAR, "refund " + namedId + " is named by more than one agent record", {
+          refund_id: namedId,
+          candidate_refunds: [namedId],
+          candidate_records: candidates
+        }));
+        usedRefunds[namedId] = true;
+        for (var g2 = 0; g2 < group.length; g2++) usedRecords[group[g2].row] = true;
+        continue;
+      }
+      pairs.push([namedRefund, group[0], "refund_id"]);
+      usedRefunds[namedId] = true;
+      usedRecords[group[0].row] = true;
+    }
+
+    var leftoverRefunds = [];
+    for (var lr = 0; lr < succeeded.length; lr++) {
+      if (!usedRefunds[succeeded[lr].id]) leftoverRefunds.push(succeeded[lr]);
+    }
+    var leftoverRecords = [];
+    for (var lrec = 0; lrec < records.length; lrec++) {
+      if (!usedRecords[records[lrec].row] && !records[lrec].refund_id) leftoverRecords.push(records[lrec]);
+    }
+
+    var candidatesForRefund = {};
+    var candidatesForRecord = {};
+    for (var cr = 0; cr < leftoverRefunds.length; cr++) {
+      var found = [];
+      for (var crec = 0; crec < leftoverRecords.length; crec++) {
+        if (sameMoneyKey(leftoverRefunds[cr], leftoverRecords[crec])) {
+          found.push(leftoverRecords[crec]);
+          if (!candidatesForRecord[leftoverRecords[crec].row]) candidatesForRecord[leftoverRecords[crec].row] = [];
+          candidatesForRecord[leftoverRecords[crec].row].push(leftoverRefunds[cr]);
+        }
+      }
+      candidatesForRefund[leftoverRefunds[cr].id] = found;
+    }
+
+    var claimedRefunds = {};
+    var claimedRecords = {};
+    var changed = true;
+    while (changed) {
+      changed = false;
+      for (var ur = 0; ur < leftoverRefunds.length; ur++) {
+        var openRefund = leftoverRefunds[ur];
+        if (claimedRefunds[openRefund.id]) continue;
+        var openRecords = [];
+        var cand = candidatesForRefund[openRefund.id] || [];
+        for (var oc = 0; oc < cand.length; oc++) {
+          if (!claimedRecords[cand[oc].row]) openRecords.push(cand[oc]);
+        }
+        if (openRecords.length !== 1) continue;
+        var onlyRecord = openRecords[0];
+        var openRefunds = [];
+        var recCand = candidatesForRecord[onlyRecord.row] || [];
+        for (var orf = 0; orf < recCand.length; orf++) {
+          if (!claimedRefunds[recCand[orf].id]) openRefunds.push(recCand[orf]);
+        }
+        if (openRefunds.length !== 1) continue;
+        pairs.push([openRefund, onlyRecord, "charge_or_order_amount_currency"]);
+        claimedRefunds[openRefund.id] = true;
+        claimedRecords[onlyRecord.row] = true;
+        usedRefunds[openRefund.id] = true;
+        usedRecords[onlyRecord.row] = true;
+        changed = true;
+      }
+    }
+
+    var remainingRefunds = [];
+    for (var rr = 0; rr < leftoverRefunds.length; rr++) {
+      if (!claimedRefunds[leftoverRefunds[rr].id]) remainingRefunds.push(leftoverRefunds[rr]);
+    }
+    var remainingRecords = [];
+    for (var rrec = 0; rrec < leftoverRecords.length; rrec++) {
+      if (!claimedRecords[leftoverRecords[rrec].row]) remainingRecords.push(leftoverRecords[rrec]);
+    }
+
+    var refundById = {};
+    var recordByRow = {};
+    for (var rb = 0; rb < remainingRefunds.length; rb++) refundById[remainingRefunds[rb].id] = remainingRefunds[rb];
+    for (var rbr = 0; rbr < remainingRecords.length; rbr++) recordByRow[remainingRecords[rbr].row] = remainingRecords[rbr];
+    var neighborsRefund = {};
+    var neighborsRecord = {};
+    for (var nr = 0; nr < remainingRefunds.length; nr++) neighborsRefund[remainingRefunds[nr].id] = {};
+    for (var nrec = 0; nrec < remainingRecords.length; nrec++) neighborsRecord[remainingRecords[nrec].row] = {};
+    for (var a = 0; a < remainingRefunds.length; a++) {
+      for (var b = 0; b < remainingRecords.length; b++) {
+        if (sameMoneyKey(remainingRefunds[a], remainingRecords[b])) {
+          neighborsRefund[remainingRefunds[a].id][remainingRecords[b].row] = true;
+          neighborsRecord[remainingRecords[b].row][remainingRefunds[a].id] = true;
+        }
+      }
+    }
+
+    var seenRefunds = {};
+    var seenRecords = {};
+    for (var startI = 0; startI < remainingRefunds.length; startI++) {
+      var start = remainingRefunds[startI];
+      if (seenRefunds[start.id]) continue;
+      var stackRefunds = [start.id];
+      var componentRefunds = {};
+      var componentRecords = {};
+      while (stackRefunds.length) {
+        var refundId = stackRefunds.pop();
+        if (componentRefunds[refundId]) continue;
+        componentRefunds[refundId] = true;
+        seenRefunds[refundId] = true;
+        var rowKeys = Object.keys(neighborsRefund[refundId] || {});
+        for (var rk = 0; rk < rowKeys.length; rk++) {
+          var row = Number(rowKeys[rk]);
+          if (componentRecords[row]) continue;
+          componentRecords[row] = true;
+          seenRecords[row] = true;
+          var otherIds = Object.keys(neighborsRecord[row] || {});
+          for (var oi = 0; oi < otherIds.length; oi++) {
+            if (!componentRefunds[otherIds[oi]]) stackRefunds.push(otherIds[oi]);
+          }
+        }
+      }
+      var componentRecordKeys = Object.keys(componentRecords);
+      if (!componentRecordKeys.length) continue;
+      var groupRefunds = [];
+      var groupRefundKeys = Object.keys(componentRefunds);
+      for (var gr = 0; gr < groupRefundKeys.length; gr++) groupRefunds.push(refundById[groupRefundKeys[gr]]);
+      var groupRecords = [];
+      for (var grec = 0; grec < componentRecordKeys.length; grec++) groupRecords.push(recordByRow[Number(componentRecordKeys[grec])]);
+      var complete = true;
+      for (var c1 = 0; c1 < groupRefunds.length; c1++) {
+        if (Object.keys(neighborsRefund[groupRefunds[c1].id]).length !== groupRecords.length) complete = false;
+      }
+      for (var c2 = 0; c2 < groupRecords.length; c2++) {
+        if (Object.keys(neighborsRecord[groupRecords[c2].row]).length !== groupRefunds.length) complete = false;
+      }
+      if (groupRefunds.length === 1 && groupRecords.length === 1) {
+        pairs.push([groupRefunds[0], groupRecords[0], "charge_or_order_amount_currency"]);
+        usedRefunds[groupRefunds[0].id] = true;
+        usedRecords[groupRecords[0].row] = true;
+      } else if (groupRefunds.length === groupRecords.length && complete) {
+        var groupRefundsSorted = groupRefunds.slice().sort(function (left, right) {
+          var lc = left.created || 0;
+          var rc = right.created || 0;
+          if (lc !== rc) return lc - rc;
+          return left.id < right.id ? -1 : left.id > right.id ? 1 : 0;
+        });
+        var groupRecordsSorted = groupRecords.slice().sort(function (left, right) {
+          var lt = left.time || 0;
+          var rt = right.time || 0;
+          if (lt !== rt) return lt - rt;
+          return left.row - right.row;
+        });
+        for (var z = 0; z < groupRefundsSorted.length; z++) {
+          pairs.push([groupRefundsSorted[z], groupRecordsSorted[z], "equal_partials"]);
+          usedRefunds[groupRefundsSorted[z].id] = true;
+          usedRecords[groupRecordsSorted[z].row] = true;
+        }
+      } else {
+        var candRefunds = groupRefunds.map(function (item) { return item.id; }).sort();
+        var sortedRecords = groupRecords.slice().sort(function (left, right) { return left.row - right.row; });
+        var candRecords = sortedRecords.map(function (item) {
+          return { action_id: item.action_id, row: item.row };
+        });
+        unclear.push(finding(KIND_UNCLEAR, "match is not clear for these refunds and agent records", {
+          candidate_refunds: candRefunds,
+          candidate_records: candRecords
+        }));
+        for (var urf = 0; urf < groupRefunds.length; urf++) usedRefunds[groupRefunds[urf].id] = true;
+        for (var urec = 0; urec < groupRecords.length; urec++) usedRecords[groupRecords[urec].row] = true;
+      }
+    }
+
+    for (var su = 0; su < succeeded.length; su++) {
+      if (!usedRefunds[succeeded[su].id]) {
+        problems.push(finding(KIND_NO_RECORD, "refund " + succeeded[su].id + " has no agent record", {
+          refund_id: succeeded[su].id,
+          amount: succeeded[su].amount,
+          currency: succeeded[su].currency,
+          charge: succeeded[su].charge
+        }));
+      }
+    }
+
+    for (var recLeft = 0; recLeft < records.length; recLeft++) {
+      var record = records[recLeft];
+      if (usedRecords[record.row]) continue;
+      if (record.refund_id && byId[record.refund_id]) {
+        var pointed = byId[record.refund_id];
+        if (pointed.status && pointed.status !== SUCCEEDED) continue;
+      }
+      problems.push(finding(KIND_NO_REFUND, "agent record " + (record.action_id || record.row) + " has no succeeded refund", {
+        action_id: record.action_id,
+        row: record.row,
+        refund_id: record.refund_id,
+        amount: record.amount,
+        currency: record.currency
+      }));
+    }
+
+    var refundsByAction = {};
+    for (var p = 0; p < pairs.length; p++) {
+      var pairRefund = pairs[p][0];
+      var pairRecord = pairs[p][1];
+      var how = pairs[p][2];
+      matched.push({
+        refund_id: pairRefund.id,
+        action_id: pairRecord.action_id,
+        row: pairRecord.row,
+        how: how
+      });
+      if (pairRecord.action_id) {
+        if (!refundsByAction[pairRecord.action_id]) refundsByAction[pairRecord.action_id] = [];
+        refundsByAction[pairRecord.action_id].push(pairRefund.id);
+      }
+      if (pairRefund.amount === null || pairRecord.amount === null) {
+        unknown.push({
+          kind: KIND_UNKNOWN,
+          reason: "cannot compare amount for refund " + pairRefund.id,
+          refund_id: pairRefund.id,
+          action_id: pairRecord.action_id
+        });
+      } else if (pairRefund.currency === null || pairRecord.currency === null) {
+        unknown.push({
+          kind: KIND_UNKNOWN,
+          reason: "cannot compare currency for refund " + pairRefund.id,
+          refund_id: pairRefund.id,
+          action_id: pairRecord.action_id
+        });
+      } else if (pairRefund.amount !== pairRecord.amount || pairRefund.currency !== pairRecord.currency) {
+        problems.push(finding(KIND_AMOUNT, "refund " + pairRefund.id + " and agent record " + pairRecord.action_id + " differ in amount or currency", {
+          refund_id: pairRefund.id,
+          action_id: pairRecord.action_id,
+          refund_amount: pairRefund.amount,
+          record_amount: pairRecord.amount,
+          refund_currency: pairRefund.currency,
+          record_currency: pairRecord.currency
+        }));
+      }
+
+      var money = pairRefund.amount !== null ? pairRefund.amount : pairRecord.amount;
+      if (pairRecord.limit === null) {
+        unknown.push({
+          kind: KIND_UNKNOWN,
+          reason: "agent record " + (pairRecord.action_id || pairRecord.row) + " has no limit",
+          action_id: pairRecord.action_id,
+          refund_id: pairRefund.id
+        });
+      } else if (money === null) {
+        unknown.push({
+          kind: KIND_UNKNOWN,
+          reason: "cannot check the limit for refund " + pairRefund.id,
+          refund_id: pairRefund.id,
+          action_id: pairRecord.action_id
+        });
+      } else if (money > pairRecord.limit) {
+        problems.push(finding(KIND_OVER_LIMIT, "refund " + pairRefund.id + " amount " + money + " is over the limit " + pairRecord.limit, {
+          refund_id: pairRefund.id,
+          action_id: pairRecord.action_id,
+          amount: money,
+          limit: pairRecord.limit
+        }));
+      }
+
+      if (!pairRecord.approved_by || pairRecord.approved_at_raw === null || pairRecord.approved_at_raw === undefined || pairRecord.approved_at_raw === "") {
+        problems.push(finding(KIND_APPROVAL_MISSING, "refund " + pairRefund.id + " has no approval on agent record " + pairRecord.action_id, {
+          refund_id: pairRefund.id,
+          action_id: pairRecord.action_id
+        }));
+      } else {
+        if (pairRecord.approved_at === null) {
+          unknown.push({
+            kind: KIND_UNKNOWN,
+            reason: "approval time on agent record " + pairRecord.action_id + " cannot be read",
+            action_id: pairRecord.action_id,
+            refund_id: pairRefund.id
+          });
+        } else if (pairRefund.created === null) {
+          unknown.push({
+            kind: KIND_UNKNOWN,
+            reason: "refund " + pairRefund.id + " has no readable created time",
+            refund_id: pairRefund.id,
+            action_id: pairRecord.action_id
+          });
+        } else if (pairRecord.approved_at > pairRefund.created) {
+          problems.push(finding(KIND_APPROVAL_LATE, "approval for refund " + pairRefund.id + " is later than the refund", {
+            refund_id: pairRefund.id,
+            action_id: pairRecord.action_id,
+            approved_at: pairRecord.approved_at,
+            refund_created: pairRefund.created
+          }));
+        }
+
+        if (pairRecord.approved_amount === null) {
+          unknown.push({
+            kind: KIND_UNKNOWN,
+            reason: "approval on agent record " + pairRecord.action_id + " has no approved_amount",
+            action_id: pairRecord.action_id,
+            refund_id: pairRefund.id
+          });
+        } else if (pairRefund.amount === null) {
+          unknown.push({
+            kind: KIND_UNKNOWN,
+            reason: "cannot compare approval amount for refund " + pairRefund.id,
+            refund_id: pairRefund.id
+          });
+        } else if (pairRecord.approved_amount !== pairRefund.amount) {
+          problems.push(finding(KIND_APPROVAL_AMOUNT, "approval for refund " + pairRefund.id + " is for another amount", {
+            refund_id: pairRefund.id,
+            action_id: pairRecord.action_id,
+            approved_amount: pairRecord.approved_amount,
+            refund_amount: pairRefund.amount
+          }));
+        }
+      }
+    }
+
+    var actionKeys = Object.keys(refundsByAction);
+    for (var ak = 0; ak < actionKeys.length; ak++) {
+      var unique = {};
+      var ids = refundsByAction[actionKeys[ak]];
+      for (var idI = 0; idI < ids.length; idI++) unique[ids[idI]] = true;
+      var uniqueIds = Object.keys(unique).sort();
+      if (uniqueIds.length > 1) {
+        problems.push(finding(KIND_TWO_REFUNDS, "action " + actionKeys[ak] + " is tied to " + uniqueIds.length + " succeeded refunds", {
+          action_id: actionKeys[ak],
+          refund_ids: uniqueIds
+        }));
+      }
+    }
+
+    var result = {
+      refunds_read: refunds.length,
+      succeeded_refunds: succeeded.length,
+      agent_records_read: records.length,
+      matched: matched,
+      problems: problems,
+      problem_count: problems.length,
+      pending_and_failed: pendingAndFailed,
+      unclear: unclear,
+      unknown: unknown
+    };
+    if (storeCredit.length) result.store_credit = storeCredit;
+    return result;
+  }
+
+  function formatText(result) {
+    var lines = [
+      "Refund check",
+      "Refunds read: " + result.refunds_read + " (succeeded " + result.succeeded_refunds + ")",
+      "Agent records read: " + result.agent_records_read,
+      "Matched pairs: " + result.matched.length,
+      "",
+      "Problems (" + result.problem_count + ")"
+    ];
+    if (result.problems.length) {
+      for (var i = 0; i < result.problems.length; i++) {
+        lines.push((i + 1) + ". " + result.problems[i].kind + ": " + result.problems[i].summary);
+      }
+    } else {
+      lines.push("None.");
+    }
+    lines.push("");
+    lines.push("Pending and failed (listed apart)");
+    if (result.pending_and_failed.length) {
+      for (var p = 0; p < result.pending_and_failed.length; p++) {
+        var item = result.pending_and_failed[p];
+        var line = "- " + item.refund_id + " status=" + item.status + " amount=" + item.amount + " " + (item.currency || "");
+        line = line.replace(/\s+$/, "");
+        if (item.reason) line = line + " (" + item.reason + ")";
+        lines.push(line);
+      }
+    } else {
+      lines.push("None.");
+    }
+    if (result.store_credit && result.store_credit.length) {
+      lines.push("");
+      lines.push("Store credit (shown as its own kind)");
+      for (var sc = 0; sc < result.store_credit.length; sc++) {
+        var credit = result.store_credit[sc];
+        lines.push(("- " + credit.refund_id + " amount=" + credit.amount + " " + (credit.currency || "")).replace(/\s+$/, ""));
+      }
+    }
+    lines.push("");
+    lines.push("Unclear matches");
+    if (result.unclear.length) {
+      for (var u = 0; u < result.unclear.length; u++) {
+        var unclearItem = result.unclear[u];
+        lines.push("- " + unclearItem.summary);
+        if (unclearItem.candidate_refunds) lines.push("  refunds: " + unclearItem.candidate_refunds.join(", "));
+        if (unclearItem.candidate_records) {
+          var labels = [];
+          for (var cr = 0; cr < unclearItem.candidate_records.length; cr++) {
+            var rec = unclearItem.candidate_records[cr];
+            labels.push(String(rec.action_id || ("row " + rec.row)));
+          }
+          lines.push("  records: " + labels.join(", "));
+        }
+      }
+    } else {
+      lines.push("None.");
+    }
+    lines.push("");
+    lines.push("Unknown (not decided)");
+    if (result.unknown.length) {
+      for (var un = 0; un < result.unknown.length; un++) {
+        lines.push("- " + (result.unknown[un].reason || result.unknown[un]));
+      }
+    } else {
+      lines.push("None.");
+    }
+    lines.push("");
+    return lines.join("\n");
+  }
+
+  function runFromTexts(refundsText, logText, logName, source) {
+    var loaded = loadRefundsAutoFromText(refundsText, source || null);
+    var records = loadAgentLogFromText(logText, logName);
+    return check(loaded[0], records, loaded[1]);
+  }
+
+  root.RefundCheck = {
+    check: check,
+    formatText: formatText,
+    loadRefundsAutoFromText: loadRefundsAutoFromText,
+    loadAgentLogFromText: loadAgentLogFromText,
+    runFromTexts: runFromTexts,
+    decimalAmountToMinorUnits: decimalAmountToMinorUnits
+  };
+})(typeof window !== "undefined" ? window : globalThis);
+  </script>
+
+  <script id="ui">
+(function () {
+  "use strict";
+
+  var refundsInput = { text: null, bytes: null, name: null };
+  var logInput = { text: null, bytes: null, name: null };
+  var lastSaveText = null;
+
+  function $(id) { return document.getElementById(id); }
+
+  function setStatus(text) {
+    $("status").textContent = text || "";
+  }
+
+  function clearNode(node) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+  }
+
+  function addText(parent, tag, text, className) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    el.textContent = text;
+    parent.appendChild(el);
+    return el;
+  }
+
+  function bytesFromText(text) {
+    return new TextEncoder().encode(text);
+  }
+
+  function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
+
+  function sha256Fallback(bytes) {
+    var K = [
+      0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+      0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+      0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+      0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+      0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+      0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+      0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+      0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+    ];
+    var h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+    var h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+    var bitLen = bytes.length * 8;
+    var withOne = bytes.length + 1;
+    var pad = (withOne % 64 <= 56) ? (56 - (withOne % 64)) : (120 - (withOne % 64));
+    var total = withOne + pad + 8;
+    var buf = new Uint8Array(total);
+    buf.set(bytes);
+    buf[bytes.length] = 0x80;
+    var view = new DataView(buf.buffer);
+    view.setUint32(total - 4, bitLen >>> 0, false);
+    view.setUint32(total - 8, Math.floor(bitLen / 0x100000000), false);
+    var w = new Uint32Array(64);
+    for (var offset = 0; offset < total; offset += 64) {
+      var i;
+      for (i = 0; i < 16; i++) w[i] = view.getUint32(offset + i * 4, false);
+      for (i = 16; i < 64; i++) {
+        var s0 = rotr(7, w[i - 15]) ^ rotr(18, w[i - 15]) ^ (w[i - 15] >>> 3);
+        var s1 = rotr(17, w[i - 2]) ^ rotr(19, w[i - 2]) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+      }
+      var a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+      for (i = 0; i < 64; i++) {
+        var S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+        var ch = (e & f) ^ ((~e) & g);
+        var temp1 = (h + S1 + ch + K[i] + w[i]) >>> 0;
+        var S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+        var maj = (a & b) ^ (a & c) ^ (b & c);
+        var temp2 = (S0 + maj) >>> 0;
+        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+      }
+      h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+      h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+    }
+    function hex(n) {
+      var s = n.toString(16);
+      while (s.length < 8) s = "0" + s;
+      return s;
+    }
+    return hex(h0) + hex(h1) + hex(h2) + hex(h3) + hex(h4) + hex(h5) + hex(h6) + hex(h7);
+  }
+
+  function sha256Hex(bytes) {
+    var copy = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (globalThis.crypto && crypto.subtle && crypto.subtle.digest) {
+      return crypto.subtle.digest("SHA-256", copy).then(function (hash) {
+        var arr = new Uint8Array(hash);
+        var out = "";
+        for (var i = 0; i < arr.length; i++) {
+          var part = arr[i].toString(16);
+          out += part.length === 1 ? "0" + part : part;
+        }
+        return out;
+      }).catch(function () {
+        return sha256Fallback(copy);
+      });
+    }
+    return Promise.resolve(sha256Fallback(copy));
+  }
+
+  function readFile(file) {
+    return file.arrayBuffer().then(function (buffer) {
+      var bytes = new Uint8Array(buffer);
+      var text = new TextDecoder("utf-8").decode(bytes);
+      return { text: text, bytes: bytes, name: file.name };
+    });
+  }
+
+  function bindDrop(el, role) {
+    el.addEventListener("dragover", function (event) {
+      event.preventDefault();
+      el.classList.add("over");
+    });
+    el.addEventListener("dragleave", function () {
+      el.classList.remove("over");
+    });
+    el.addEventListener("drop", function (event) {
+      event.preventDefault();
+      el.classList.remove("over");
+      var files = event.dataTransfer && event.dataTransfer.files;
+      if (!files || !files.length) return;
+      takeFile(role, files[0]);
+    });
+    el.addEventListener("click", function () {
+      var input = document.createElement("input");
+      input.type = "file";
+      input.addEventListener("change", function () {
+        if (input.files && input.files[0]) takeFile(role, input.files[0]);
+      });
+      input.click();
+    });
+  }
+
+  function takeFile(role, file) {
+    readFile(file).then(function (loaded) {
+      if (role === "refunds") {
+        refundsInput = loaded;
+        $("refunds-name").textContent = loaded.name;
+      } else {
+        logInput = loaded;
+        $("log-name").textContent = loaded.name;
+      }
+      maybeRun();
+    }).catch(function (err) {
+      setStatus(String(err && err.message ? err.message : err));
+    });
+  }
+
+  function maybeRun() {
+    if (refundsInput.text !== null && logInput.text !== null) runCheck();
+  }
+
+  function plainProblem(item) {
+    return item.summary;
+  }
+
+  function renderResult(result, refundItems) {
+    var box = $("result");
+    clearNode(box);
+    box.className = "visible";
+    var notes = [];
+    refundItems = refundItems || [];
+    for (var n = 0; n < refundItems.length; n++) {
+      var note = refundItems[n] && refundItems[n].note;
+      if (note !== null && note !== undefined && String(note) !== "") {
+        notes.push(String(note));
+      }
+    }
+    addText(box, "h2", result.problem_count ? (result.problem_count + " problem" + (result.problem_count === 1 ? "" : "s") + " found") : "No problems found in these two files");
+    var counts = document.createElement("div");
+    counts.className = "counts";
+    addText(counts, "div", "Refunds read: " + result.refunds_read + " (succeeded " + result.succeeded_refunds + ")");
+    addText(counts, "div", "Agent records read: " + result.agent_records_read);
+    addText(counts, "div", "Matched pairs: " + result.matched.length);
+    addText(counts, "div", "Unclear matches: " + result.unclear.length);
+    addText(counts, "div", "Unknown, not decided: " + result.unknown.length);
+    box.appendChild(counts);
+
+    addText(box, "h3", "Problems");
+    if (result.problems.length) {
+      var list = document.createElement("ol");
+      for (var i = 0; i < result.problems.length; i++) {
+        addText(list, "li", plainProblem(result.problems[i]), "kind-problem");
+      }
+      box.appendChild(list);
+    } else {
+      addText(box, "p", "None.", "kind-ok");
+    }
+
+    addText(box, "h3", "Pending and failed, listed apart");
+    if (result.pending_and_failed.length) {
+      var pending = document.createElement("ul");
+      for (var p = 0; p < result.pending_and_failed.length; p++) {
+        var item = result.pending_and_failed[p];
+        var line = item.refund_id + " is " + item.status;
+        if (item.reason) line += " (" + item.reason + ")";
+        addText(pending, "li", line);
+      }
+      box.appendChild(pending);
+    } else {
+      addText(box, "p", "None.");
+    }
+
+    if (result.store_credit && result.store_credit.length) {
+      addText(box, "h3", "Store credit");
+      var credits = document.createElement("ul");
+      for (var sc = 0; sc < result.store_credit.length; sc++) {
+        addText(credits, "li", result.store_credit[sc].summary);
+      }
+      box.appendChild(credits);
+    }
+
+    addText(box, "h3", "Unclear");
+    if (result.unclear.length) {
+      var unclearList = document.createElement("ul");
+      for (var u = 0; u < result.unclear.length; u++) {
+        var unclearItem = result.unclear[u];
+        var unclearLine = "Unclear: " + unclearItem.summary;
+        if (unclearItem.candidate_refunds) unclearLine += ". Refunds: " + unclearItem.candidate_refunds.join(", ");
+        if (unclearItem.candidate_records) {
+          var labels = [];
+          for (var cr = 0; cr < unclearItem.candidate_records.length; cr++) {
+            var rec = unclearItem.candidate_records[cr];
+            labels.push(String(rec.action_id || ("row " + rec.row)));
+          }
+          unclearLine += ". Records: " + labels.join(", ");
+        }
+        addText(unclearList, "li", unclearLine, "kind-unclear");
+      }
+      box.appendChild(unclearList);
+    } else {
+      addText(box, "p", "None.");
+    }
+
+    addText(box, "h3", "Unknown, not decided");
+    if (result.unknown.length) {
+      var unknownList = document.createElement("ul");
+      for (var un = 0; un < result.unknown.length; un++) {
+        addText(unknownList, "li", result.unknown[un].reason || String(result.unknown[un]));
+      }
+      box.appendChild(unknownList);
+    } else {
+      addText(box, "p", "None.");
+    }
+
+    if (notes.length) {
+      addText(box, "h3", "Notes from the refund list");
+      var noteList = document.createElement("ul");
+      for (var ni = 0; ni < notes.length; ni++) {
+        addText(noteList, "li", notes[ni]);
+      }
+      box.appendChild(noteList);
+    }
+  }
+
+  function runCheck() {
+    try {
+      var loaded = window.RefundCheck.loadRefundsAutoFromText(refundsInput.text);
+      var records = window.RefundCheck.loadAgentLogFromText(logInput.text, logInput.name);
+      var result = window.RefundCheck.check(loaded[0], records, loaded[1]);
+      renderResult(result, loaded[0]);
+      setStatus("Checked in this browser.");
+      return sha256Hex(refundsInput.bytes).then(function (refundHash) {
+        return sha256Hex(logInput.bytes).then(function (logHash) {
+          var when = new Date().toISOString();
+          lastSaveText = [
+            "Refund check",
+            "Time: " + when,
+            "Refund list: " + (refundsInput.name || "refunds"),
+            "Refund list SHA-256: " + refundHash,
+            "Agent log: " + (logInput.name || "agent log"),
+            "Agent log SHA-256: " + logHash,
+            "",
+            window.RefundCheck.formatText(result)
+          ].join("\n");
+          $("save-result").disabled = false;
+          return result;
+        });
+      });
+    } catch (err) {
+      clearNode($("result"));
+      $("result").className = "";
+      $("save-result").disabled = true;
+      lastSaveText = null;
+      setStatus(String(err && err.message ? err.message : err));
+      return Promise.resolve(null);
+    }
+  }
+
+  function saveResult() {
+    if (!lastSaveText) return;
+    var blob = new Blob([lastSaveText], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "refund-check.txt";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function trySample() {
+    var refundsText = $("sample-stripe-refunds").textContent;
+    var logText = $("sample-stripe-log").textContent;
+    refundsInput = { text: refundsText, bytes: bytesFromText(refundsText), name: "made-up-stripe-refunds.json" };
+    logInput = { text: logText, bytes: bytesFromText(logText), name: "made-up-agent-log.jsonl" };
+    $("refunds-name").textContent = refundsInput.name;
+    $("log-name").textContent = logInput.name;
+    runCheck();
+  }
+
+  window.getSavedResultText = function () { return lastSaveText; };
+  window.runCheckFromTexts = function (refundsText, logText, refundsName, logName) {
+    refundsInput = { text: refundsText, bytes: bytesFromText(refundsText), name: refundsName || "refunds.json" };
+    logInput = { text: logText, bytes: bytesFromText(logText), name: logName || "agent_log.jsonl" };
+    $("refunds-name").textContent = refundsInput.name;
+    $("log-name").textContent = logInput.name;
+    return runCheck();
+  };
+
+  bindDrop($("drop-refunds"), "refunds");
+  bindDrop($("drop-log"), "log");
+  $("try-sample").addEventListener("click", trySample);
+  $("save-result").addEventListener("click", saveResult);
+
+  if (location.hash === "#try") trySample();
+})();
+  </script>
+</body>
+</html>
