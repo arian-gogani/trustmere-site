@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'none'">
+  <title>Refund and payment faults in shop systems: how to find old cases</title>
+  <meta name="description" content="Four pages for shop owners: failed Stripe refunds, Shopware Mollie automatic refunds, WooCommerce Stripe charged twice, and Stripe agent refunds after 11 January 2027.">
+  <link rel="canonical" href="https://arian-gogani.github.io/trustmere-site/guides/">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b1b1b;
+      --muted: #4a4a4a;
+      --line: #cfcfcf;
+      --paper: #f7f6f2;
+      --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 0.75rem;
+    }
+    p { margin: 0 0 0.85rem; }
+    .lead { color: var(--muted); }
+    ul { margin: 0 0 1rem; padding-left: 1.2rem; }
+    li { margin: 0 0 0.7rem; }
+    a { color: #1a4f8b; }
+    footer {
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    footer p { margin: 0 0 0.55rem; }
+    @media (min-width: 720px) {
+      main { padding: 2rem 1.5rem 3rem; }
+      h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Refund and payment faults in shop systems: how to find old cases</h1>
+    <p class="lead">These pages tell a shop how to find old refund and payment faults in its own records. This list is not from Stripe, Mollie, Shopware or WooCommerce.</p>
+    <ul>
+      <li><a href="../refund-failures/">Failed Stripe refunds across shop systems</a>. If Stripe later marks a refund failed, this page shows whether eleven shop systems still record it as refunded.</li>
+      <li><a href="../shopware-mollie-refund/">Automatic refund of superseded duplicate payment in Shopware with Mollie</a>. This page explains the Mollie refund sentence and how to find those refunds in a Mollie export. <a href="../shopware-mollie-refund/de/" lang="de">Deutsch</a></li>
+      <li><a href="../woocommerce-stripe-charged-twice/">WooCommerce Stripe: customer charged twice</a>. This page shows how to find every customer who paid twice after one complaint. <a href="../woocommerce-stripe-charged-twice/de/" lang="de">Deutsch</a></li>
+      <li><a href="../stripe-agent-refunds/">Stripe agent refunds after 11 January 2027</a>. This page says what a support agent may tell the customer when a Stripe refund waits for a person.</li>
+    </ul>
+    <footer>
+      <p>Made by <a href="https://arian-gogani.github.io/trustmere-site">Latebind</a>. Corrections are welcome as an <a href="https://github.com/arian-gogani/trustmere-site/issues/new">issue</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>

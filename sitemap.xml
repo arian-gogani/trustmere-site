@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/enterprise.html</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/packet.html</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/refunds.html</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/guides/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/refund-failures/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/stripe-agent-refunds/</loc>
+    <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/shopware-mollie-refund/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arian-gogani.github.io/trustmere-site/shopware-mollie-refund/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arian-gogani.github.io/trustmere-site/shopware-mollie-refund/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arian-gogani.github.io/trustmere-site/shopware-mollie-refund/"/>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/shopware-mollie-refund/de/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arian-gogani.github.io/trustmere-site/shopware-mollie-refund/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arian-gogani.github.io/trustmere-site/shopware-mollie-refund/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arian-gogani.github.io/trustmere-site/shopware-mollie-refund/"/>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/woocommerce-stripe-charged-twice/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arian-gogani.github.io/trustmere-site/woocommerce-stripe-charged-twice/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arian-gogani.github.io/trustmere-site/woocommerce-stripe-charged-twice/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arian-gogani.github.io/trustmere-site/woocommerce-stripe-charged-twice/"/>
+  </url>
+  <url>
+    <loc>https://arian-gogani.github.io/trustmere-site/woocommerce-stripe-charged-twice/de/</loc>
+    <lastmod>2026-12-28</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://arian-gogani.github.io/trustmere-site/woocommerce-stripe-charged-twice/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://arian-gogani.github.io/trustmere-site/woocommerce-stripe-charged-twice/de/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://arian-gogani.github.io/trustmere-site/woocommerce-stripe-charged-twice/"/>
+  </url>
+</urlset>
