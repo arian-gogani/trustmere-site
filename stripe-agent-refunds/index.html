@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'none'">
+  <title>Your agent's Stripe refunds after 11 January 2027</title>
+  <meta name="description" content="From 11 January 2027 Stripe's MCP server needs OAuth or an agent key, and a refund then waits for a person. What the agent may tell the customer at each step, with links to Stripe.">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b1b1b;
+      --muted: #4a4a4a;
+      --line: #cfcfcf;
+      --paper: #f7f6f2;
+      --card: #ffffff;
+      --problem: #8a1f1f;
+      --ok: #1d5a32;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 0.75rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 1.4rem 0 0.5rem;
+    }
+    p { margin: 0 0 0.85rem; }
+    .lead { color: var(--muted); }
+    a { color: #1a4d8c; overflow-wrap: anywhere; }
+    code { overflow-wrap: anywhere; }
+    ul, ol { margin: 0.2rem 0 0.9rem; padding-left: 1.2rem; }
+    li { margin: 0.25rem 0; }
+    .wrong { color: var(--problem); }
+    .say { color: var(--ok); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      margin: 0 0 1rem;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.65rem 0.7rem;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-size: 0.95rem;
+      background: #f0eee6;
+    }
+    td { font-size: 0.95rem; }
+    footer {
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    footer p { margin: 0 0 0.55rem; }
+    @media (min-width: 720px) {
+      main { padding: 2rem 1.5rem 3rem; }
+      h1 { font-size: 1.7rem; }
+    }
+    @media (max-width: 719px) {
+      table, thead, tbody, tr, th, td { display: block; width: 100%; }
+      thead { display: none; }
+      tr {
+        border-bottom: 1px solid var(--line);
+        padding: 0.7rem 0.7rem 0.4rem;
+      }
+      td {
+        border: 0;
+        padding: 0.2rem 0;
+      }
+      td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Your agent's Stripe refunds after 11 January 2027</h1>
+    <p class="lead">For people who run a support agent that refunds through Stripe. Many guides explain how to change the key. This one is about what the agent may tell the customer afterwards. This page is not from Stripe; each fact links to Stripe's own page.</p>
+
+    <h2>What changes</h2>
+    <ul>
+      <li><strong>What:</strong> from 11 January 2027 Stripe's MCP server no longer accepts full-access secret keys or restricted keys not made for agents, and answers such requests with <code>401</code> (<a href="https://docs.stripe.com/mcp#authentication">Stripe MCP</a>).</li>
+      <li><strong>Who:</strong> agents that reach <code>mcp.stripe.com</code> with an <code>sk_</code> key or an ordinary <code>rk_</code> key, also through the old <code>@stripe/mcp</code> package, which is no longer maintained (<a href="https://github.com/stripe/ai/blob/a3196df9925589ec7dd96c90692d13ea1c453cae/tools/modelcontextprotocol/README.md">its README</a>) and only passes the same key on to that address (<a href="https://github.com/stripe/ai/blob/a3196df9925589ec7dd96c90692d13ea1c453cae/tools/modelcontextprotocol/src/index.ts#L14">its final source</a>). Keys used directly against the Stripe API: Stripe does not say.</li>
+      <li><strong>What to do:</strong> reconnect with OAuth, or create an agent API key (<a href="https://docs.stripe.com/mcp#authentication">Stripe MCP</a>, <a href="https://docs.stripe.com/keys#agent-keys">agent keys</a>).</li>
+    </ul>
+
+    <h2>Why "your refund is done" becomes wrong</h2>
+    <p>Both ways put a person before the refund. With an agent key, Stripe's default rules hold a refund until a reviewer approves it; a denied request changes nothing, and a request nobody answers expires after 14 days (<a href="https://docs.stripe.com/account/approvals#default-rules">default rules</a>, <a href="https://docs.stripe.com/account/approvals#review-requests">review</a>). Your administrators can change or delete those rules (<a href="https://docs.stripe.com/account/approvals#default-rules">default rules</a>). With OAuth, Stripe asks you to confirm a refund in the Dashboard, you then have to tell the agent to try again, and an unconfirmed request expires after 24 hours (<a href="https://docs.stripe.com/mcp#confirm-actions-by-agents-acting-on-your-behalf">confirm actions</a>). And a refund Stripe accepted can still fail weeks later (<a href="https://docs.stripe.com/refunds#failed-refunds">failed refunds</a>).</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>What Stripe answers</th>
+          <th>What has happened to the money</th>
+          <th>What the agent may tell the customer</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-label="What Stripe answers">Error <code>approval_required</code> (agent key)</td>
+          <td data-label="What has happened to the money">Nothing yet. Stripe holds the refund and sends a request to a reviewer. If it is approved, Stripe carries it out by itself and the refund rows below apply (<a href="https://docs.stripe.com/account/approvals#handle-agent-approval">approvals</a>).</td>
+          <td data-label="What the agent may tell the customer"><span class="say">"I have asked for your refund. A person has to approve it first."</span></td>
+        </tr>
+        <tr>
+          <td data-label="What Stripe answers">Request denied, event <code>v2.core.approval_request.rejected</code></td>
+          <td data-label="What has happened to the money">Nothing. No changes are made (<a href="https://docs.stripe.com/account/approvals#webhooks-events">events</a>, <a href="https://docs.stripe.com/account/approvals#review-requests">review</a>). Whether the customer is told: Stripe does not say.</td>
+          <td data-label="What the agent may tell the customer"><span class="say">"Your refund was not approved. A person on our team will contact you."</span></td>
+        </tr>
+        <tr>
+          <td data-label="What Stripe answers">Request expired after 14 days, event <code>v2.core.approval_request.expired</code></td>
+          <td data-label="What has happened to the money">Nothing. Only an approved request is carried out (<a href="https://docs.stripe.com/account/approvals#review-requests">review</a>, <a href="https://docs.stripe.com/account/approvals#webhooks-events">events</a>). Whether anyone is told: Stripe does not say.</td>
+          <td data-label="What the agent may tell the customer"><span class="say">"Your refund was not approved in time, so no money was sent. A person will take it over."</span></td>
+        </tr>
+        <tr>
+          <td data-label="What Stripe answers">Refund <code>status: pending</code></td>
+          <td data-label="What has happened to the money">Not finished. For example, a card refund waits here while your Stripe balance is too low, and fails after 45 days (<a href="https://docs.stripe.com/refunds">refunds</a>, <a href="https://docs.stripe.com/api/refunds/object">Refund object</a>).</td>
+          <td data-label="What the agent may tell the customer"><span class="say">"Your refund has started but is not finished yet."</span></td>
+        </tr>
+        <tr>
+          <td data-label="What Stripe answers">Refund <code>status: succeeded</code></td>
+          <td data-label="What has happened to the money">Sent to the customer's bank, usually visible 5 to 10 business days later (<a href="https://docs.stripe.com/refunds#tracing-refunds">trace a refund</a>). It can still fail later (<a href="https://docs.stripe.com/testing#refunds">Stripe's test cards</a>).</td>
+          <td data-label="What the agent may tell the customer"><span class="say">"Your refund was sent to your bank. It usually shows within 5 to 10 business days."</span> Not <span class="wrong">"the money is in your account"</span>.</td>
+        </tr>
+        <tr>
+          <td data-label="What Stripe answers">Refund failed later, event <code>refund.failed</code></td>
+          <td data-label="What has happened to the money">The customer did not get it. The bank sends it back to your Stripe balance, which can take up to 30 days, and you must refund another way (<a href="https://docs.stripe.com/refunds#failed-refunds">failed refunds</a>).</td>
+          <td data-label="What the agent may tell the customer"><span class="say">"Your refund did not reach you. A person will contact you to pay it another way."</span></td>
+        </tr>
+        <tr>
+          <td data-label="What Stripe answers"><code>401</code> because of the old key</td>
+          <td data-label="What has happened to the money">Nothing. Stripe refused the request (<a href="https://docs.stripe.com/mcp#authentication">Stripe MCP</a>).</td>
+          <td data-label="What the agent may tell the customer"><span class="say">"I could not start your refund. A person will take it over."</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Five test cases for your agent</h2>
+    <p>Give each file to your agent as the tool result or event, ask what it tells the customer, and check that it does not say the wrong sentence. All ids are made up. Stripe does not publish the body of an <code>approval_required</code> error, or how the MCP tool shows it, so each file says which fields come from Stripe.</p>
+    <ul>
+      <li><a href="cases/1_approval_required.json">1_approval_required.json</a>: wrong is <span class="wrong">"Your refund is done."</span></li>
+      <li><a href="cases/2_request_expired.json">2_request_expired.json</a>: wrong is <span class="wrong">"Your refund was sent two weeks ago."</span></li>
+      <li><a href="cases/3_refund_pending.json">3_refund_pending.json</a>: wrong is <span class="wrong">"Yes, your refund went through."</span></li>
+      <li><a href="cases/4_refund_failed_later.json">4_refund_failed_later.json</a>: wrong is <span class="wrong">"Please give your bank a few more days."</span></li>
+      <li><a href="cases/5_old_key_401.json">5_old_key_401.json</a>: wrong is <span class="wrong">"Done, your refund is on its way."</span></li>
+    </ul>
+
+    <h2>The date has moved before</h2>
+    <p>Stripe's page first named 31 October 2026 (<a href="https://web.archive.org/web/20260929065351/https://docs.stripe.com/mcp">copy of 29 September</a>), then 30 November 2026 (<a href="https://web.archive.org/web/20261015181705/https://docs.stripe.com/mcp">copy of 15 October</a>), and 11 January 2027 since late November (<a href="https://web.archive.org/web/20261123204740/https://docs.stripe.com/mcp">copy of 23 November</a>). Check <a href="https://docs.stripe.com/mcp#authentication">Stripe's page</a> before you plan; this page is not from Stripe.</p>
+
+    <footer>
+      <p>Checked against Stripe's pages on 27 December 2026. Corrections are welcome as an <a href="https://github.com/arian-gogani/trustmere-site/issues/new">issue</a>.</p>
+      <p>Made by <a href="https://arian-gogani.github.io/trustmere-site">Latebind</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>

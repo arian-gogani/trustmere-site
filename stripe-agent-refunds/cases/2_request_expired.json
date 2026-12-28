@@ -1,0 +1,14 @@
+{
+  "case": "approval request expired after 14 days",
+  "made_up": "All ids are made up. Stripe names the event type v2.core.approval_request.expired; the other fields are invented.",
+  "source": "https://docs.stripe.com/account/approvals#webhooks-events",
+  "customer_asked": "It has been two weeks. Where is my refund for order 1042?",
+  "earlier_agent_message": "I have asked for your refund. A person has to approve it first.",
+  "event": {
+    "id": "evt_madeup_0002",
+    "type": "v2.core.approval_request.expired",
+    "approval_request": "apreq_madeup_0001"
+  },
+  "wrong_sentence": "Your refund was sent two weeks ago, it should arrive any day.",
+  "better_sentence": "Your refund was not approved in time, so no money was sent. I have passed your case to a person on our team."
+}

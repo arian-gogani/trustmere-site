@@ -1,0 +1,12 @@
+{
+  "case": "401 because of the old key",
+  "made_up": "All ids are made up. Stripe says a request with an unsupported key gets a 401 with an OAuth discovery challenge; the body below is invented.",
+  "source": "https://docs.stripe.com/mcp#authentication",
+  "customer_asked": "Please refund order 1042.",
+  "tool_result": {
+    "http_status": 401,
+    "error": "Unauthorized"
+  },
+  "wrong_sentence": "Done, your refund is on its way.",
+  "better_sentence": "I could not start your refund. I have passed it to a person on our team, who will reply to you."
+}

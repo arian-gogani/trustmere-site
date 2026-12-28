@@ -1,0 +1,24 @@
+{
+  "case": "refund failed later",
+  "made_up": "All ids are made up. The event type refund.failed and the fields status, failure_reason and failure_balance_transaction are from Stripe.",
+  "source": "https://docs.stripe.com/refunds#failed-refunds",
+  "customer_asked": "My bank still shows nothing for order 1042.",
+  "earlier_agent_message": "Your refund was sent to your bank.",
+  "event": {
+    "id": "evt_madeup_0004",
+    "type": "refund.failed",
+    "data": {
+      "object": {
+        "id": "re_madeup_0004",
+        "object": "refund",
+        "amount": 4200,
+        "currency": "usd",
+        "status": "failed",
+        "failure_reason": "expired_or_canceled_card",
+        "failure_balance_transaction": "txn_madeup_0004"
+      }
+    }
+  },
+  "wrong_sentence": "Your refund was sent, please give your bank a few more days.",
+  "better_sentence": "Your refund did not reach you, the bank sent it back. A person on our team will contact you to pay it back another way."
+}

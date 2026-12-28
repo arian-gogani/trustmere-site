@@ -1,0 +1,17 @@
+{
+  "case": "refund pending",
+  "made_up": "All ids are made up. The field names and values object, status and pending_reason are from Stripe's Refund object.",
+  "source": "https://docs.stripe.com/api/refunds/object",
+  "customer_asked": "Did my refund for order 1042 go through?",
+  "tool_result": {
+    "id": "re_madeup_0003",
+    "object": "refund",
+    "amount": 4200,
+    "currency": "usd",
+    "charge": "ch_madeup_0003",
+    "status": "pending",
+    "pending_reason": "insufficient_funds"
+  },
+  "wrong_sentence": "Yes, your refund went through.",
+  "better_sentence": "Your refund has started but is not finished yet. We will tell you when it is sent."
+}
