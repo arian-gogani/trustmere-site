@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'none'">
+  <title>Refunded, but did the money move?</title>
+  <meta name="description" content="If Stripe later marks a refund failed, does the shop still have it recorded as refunded? Eleven shop systems checked at named commits, with links to the code and public reports.">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b1b1b;
+      --muted: #4a4a4a;
+      --line: #cfcfcf;
+      --paper: #f7f6f2;
+      --card: #ffffff;
+      --problem: #8a1f1f;
+      --unclear: #6a4b00;
+      --ok: #1d5a32;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 0.75rem;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 1.4rem 0 0.5rem;
+    }
+    p { margin: 0 0 0.85rem; }
+    .lead { color: var(--muted); }
+    a { color: #1a4d8c; overflow-wrap: anywhere; }
+    ul, ol { margin: 0.2rem 0 0.9rem; padding-left: 1.2rem; }
+    li { margin: 0.25rem 0; }
+    .words { margin: 0 0 1rem; }
+    .word {
+      font-weight: 700;
+    }
+    .word-right { color: var(--ok); }
+    .word-late { color: var(--unclear); }
+    .word-never { color: var(--problem); }
+    .word-unclear { color: var(--unclear); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      border: 1px solid var(--line);
+      margin: 0 0 1rem;
+    }
+    th, td {
+      text-align: left;
+      vertical-align: top;
+      padding: 0.65rem 0.7rem;
+      border-bottom: 1px solid var(--line);
+    }
+    th {
+      font-size: 0.95rem;
+      background: #f0eee6;
+    }
+    td { font-size: 0.95rem; }
+    td.why { color: var(--ink); }
+    .commit {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+    }
+    footer {
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    footer p { margin: 0 0 0.55rem; }
+    @media (min-width: 720px) {
+      main { padding: 2rem 1.5rem 3rem; }
+      h1 { font-size: 1.7rem; }
+    }
+    @media (max-width: 719px) {
+      table, thead, tbody, tr, th, td { display: block; width: 100%; }
+      thead { display: none; }
+      tr {
+        border-bottom: 1px solid var(--line);
+        padding: 0.7rem 0.7rem 0.4rem;
+      }
+      td {
+        border: 0;
+        padding: 0.2rem 0;
+      }
+      td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Refunded, but did the money move?</h1>
+    <p class="lead">If Stripe later marks a refund <code>failed</code> (<a href="https://docs.stripe.com/refunds">Stripe refunds</a>), does the shop still have it recorded as refunded?</p>
+
+    <h2>What Stripe says</h2>
+    <p>Stripe can hold a card refund as <code>pending</code> when the Stripe balance is short, and if the balance is still short 45 days later the refund fails (<a href="https://docs.stripe.com/refunds">Stripe refunds</a>). A bank or card issuer can also send the refunded amount back, and Stripe then sets the refund to <code>failed</code> and sends the <code>refund.failed</code> event (<a href="https://docs.stripe.com/api/refunds/object">Refund object</a>, <a href="https://docs.stripe.com/api/events/types">event types</a>). The business then has to refund the customer another way (<a href="https://docs.stripe.com/refunds">Stripe refunds</a>). The status values are <code>pending</code>, <code>requires_action</code>, <code>succeeded</code>, <code>failed</code> and <code>canceled</code> (<a href="https://docs.stripe.com/api/refunds/object">Refund object</a>).</p>
+
+    <h2>When does this happen</h2>
+    <p>A later failure is rare for cards; it is usual where banks answer late, or where the customer must give bank details (<a href="https://docs.stripe.com/refunds">Stripe refunds</a>). Stripe documents that second case as <a href="https://docs.stripe.com/refunds">refunds that require action</a>.</p>
+
+    <h2>Eleven systems, four words</h2>
+    <p class="words">We asked each system, when Stripe accepts a refund as <code>pending</code> and later marks it failed (<a href="https://docs.stripe.com/api/refunds/object">Refund object</a>, <a href="https://docs.stripe.com/api/events/types">event types</a>), what it shows after the call and whether it ever records the failure.</p>
+    <ul class="words">
+      <li><span class="word word-right">right</span>: it does not treat the refund as done while Stripe is <code>pending</code> (<a href="https://docs.stripe.com/api/refunds/object">Refund object</a>), and it later records the failure (<a href="https://docs.stripe.com/api/events/types">event types</a>).</li>
+      <li><span class="word word-late">late</span>: it treats the refund as done at once, then later records the failure (<a href="https://docs.stripe.com/api/events/types">event types</a>).</li>
+      <li><span class="word word-never">never</span>: it never records the later failure (<a href="https://docs.stripe.com/api/refunds/object">Refund object</a>).</li>
+      <li><span class="word word-unclear">unclear</span>: the code we read did not settle it (<a href="https://docs.stripe.com/api/refunds/object">Refund object</a>).</li>
+    </ul>
+    <p>Those who get it right come first, and each checked row links the code we read, for example <a href="https://github.com/saleor/apps/blob/8ab03458d51e2dd445ebdbcdab192e7244d68582/apps/stripe/src/app/api/webhooks/stripe/stripe-object-handlers/stripe-refund-handler.ts#L163-L175">Saleor's refund handler</a>; where the vendor already tracks the same gap, the row also links that public issue, for example <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/issues/5697">WooCommerce issue 5697</a>.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>System</th>
+          <th>Word</th>
+          <th>What the code does</th>
+          <th>Check</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-label="System">Saleor<div class="commit">saleor/apps 8ab0345</div></td>
+          <td data-label="Word"><span class="word word-right">right</span></td>
+          <td class="why" data-label="What the code does">After the Stripe call Saleor stores the refund id and leaves the status open, and a later <code>charge.refund.updated</code> maps pending to refund requested and failed to refund failed (<a href="https://github.com/saleor/apps/blob/8ab03458d51e2dd445ebdbcdab192e7244d68582/apps/stripe/src/app/api/webhooks/stripe/stripe-object-handlers/stripe-refund-handler.ts#L163-L175">stripe-refund-handler.ts</a>).</td>
+          <td data-label="Check"><a href="https://github.com/saleor/apps/blob/8ab03458d51e2dd445ebdbcdab192e7244d68582/apps/stripe/src/app/api/webhooks/stripe/stripe-object-handlers/stripe-refund-handler.ts#L163-L175">code</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">Lago<div class="commit">getlago/lago-api 062b86a</div></td>
+          <td data-label="Word"><span class="word word-right">right</span></td>
+          <td class="why" data-label="What the code does">Lago stores Stripe's status when the refund is created, so a pending refund stays pending, and <code>charge.refund.updated</code> later writes failed onto the refund and the credit note (<a href="https://github.com/getlago/lago-api/blob/062b86a85ba390498a8c4119cf3d7e8710294848/app/services/credit_notes/refunds/stripe_service.rb#L43-L58">stripe_service.rb</a>).</td>
+          <td data-label="Check"><a href="https://github.com/getlago/lago-api/blob/062b86a85ba390498a8c4119cf3d7e8710294848/app/services/credit_notes/refunds/stripe_service.rb#L43-L58">code</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">Polar<div class="commit">polarsource/polar 688c1db</div></td>
+          <td data-label="Word"><span class="word word-right">right</span></td>
+          <td class="why" data-label="What the code does">Polar copies Stripe's status onto the refund at create, and <code>refund.created</code>, <code>refund.updated</code> and <code>refund.failed</code> then write that same status, including failed (<a href="https://github.com/polarsource/polar/blob/688c1dbf5dc83c48468ce36d369a62c7f6083f7a/server/polar/integrations/stripe/tasks.py#L364-L380">tasks.py</a>).</td>
+          <td data-label="Check"><a href="https://github.com/polarsource/polar/blob/688c1dbf5dc83c48468ce36d369a62c7f6083f7a/server/polar/integrations/stripe/tasks.py#L364-L380">code</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">Hyperswitch<div class="commit">juspay/hyperswitch 226fede</div></td>
+          <td data-label="Word"><span class="word word-right">right</span></td>
+          <td class="why" data-label="What the code does">Hyperswitch stores Stripe pending as Pending, and a later failed <code>charge.refund.updated</code> webhook writes Failure; a pending refund is also synced from Stripe (<a href="https://github.com/juspay/hyperswitch/blob/226fede974a5889afc79552e0f3d8dc2f6b4aef9/crates/hyperswitch_connectors/src/connectors/stripe.rs#L2964-L2968">stripe.rs</a>).</td>
+          <td data-label="Check"><a href="https://github.com/juspay/hyperswitch/blob/226fede974a5889afc79552e0f3d8dc2f6b4aef9/crates/hyperswitch_connectors/src/connectors/stripe.rs#L2964-L2968">code</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">WooCommerce<div class="commit">woocommerce-gateway-stripe 6198c5c</div></td>
+          <td data-label="Word"><span class="word word-late">late</span></td>
+          <td class="why" data-label="What the code does">WooCommerce records the order as refunded as soon as Stripe returns a refund id, and a later <code>charge.refund.updated</code> deletes that refund if the status is failed or canceled, but only when it is the newest Stripe refund on the order (<a href="https://github.com/woocommerce/woocommerce-gateway-stripe/blob/6198c5ceb658840b5b91383d8e0e9a402e47c144/includes/class-wc-stripe-webhook-handler.php#L1324-L1327">webhook handler</a>). On an order with several refunds, a failure of an earlier one is not noticed; known, <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/issues/5697">issue 5697</a> is open, and <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/pull/6204">pull 6204</a> is open and planned for 11.4.0.</td>
+          <td data-label="Check"><a href="https://github.com/woocommerce/woocommerce-gateway-stripe/blob/6198c5ceb658840b5b91383d8e0e9a402e47c144/includes/class-wc-stripe-webhook-handler.php#L1324-L1327">code</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">Vendure<div class="commit">community-plugins 0c9dd4f</div></td>
+          <td data-label="Word"><span class="word word-never">never</span></td>
+          <td class="why" data-label="What the code does">After the Stripe call the plugin stores Pending on the refund, and the webhook keeps payment intent events and does not later move that refund to Failed when Stripe fails (<a href="https://github.com/vendurehq/community-plugins/blob/0c9dd4f8471eeab8f6d560361161c8bddebe9ebf/packages/stripe-plugin/src/stripe.controller.ts#L185-L195">stripe.controller.ts</a>).</td>
+          <td data-label="Check"><a href="https://github.com/vendurehq/community-plugins/blob/0c9dd4f8471eeab8f6d560361161c8bddebe9ebf/packages/stripe-plugin/src/stripe.controller.ts#L185-L195">code</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">Solidus<div class="commit">solidus_stripe e3bfa7c</div></td>
+          <td data-label="Word"><span class="word word-never">never</span></td>
+          <td class="why" data-label="What the code does">The Stripe credit call logs success without reading Stripe status, so Solidus saves the refund as done, and the later failure is skipped for refunds the shop itself created (<a href="https://github.com/solidusio/solidus_stripe/blob/e3bfa7c20aaa35a3274eb493d6f811d35831b46f/app/models/solidus_stripe/gateway.rb#L163-L182">gateway.rb</a>, <a href="https://github.com/solidusio/solidus_stripe/blob/e3bfa7c20aaa35a3274eb493d6f811d35831b46f/lib/solidus_stripe/refunds_synchronizer.rb#L70-L76">refunds_synchronizer.rb</a>). Known since March 2023: <a href="https://github.com/solidusio/solidus_stripe/issues/265">solidusio/solidus_stripe issue 265</a>.</td>
+          <td data-label="Check"><a href="https://github.com/solidusio/solidus_stripe/blob/e3bfa7c20aaa35a3274eb493d6f811d35831b46f/app/models/solidus_stripe/gateway.rb#L163-L182">code</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">Bagisto<div class="commit">bagisto/bagisto 4be8112</div></td>
+          <td data-label="Word"><span class="word word-never">never</span></td>
+          <td class="why" data-label="What the code does">The admin records the order as refunded, the Stripe package never asks Stripe to refund, and the webhook never handles a later failure (<a href="https://github.com/bagisto/bagisto/blob/4be81120c8b133a7732ff1cf1f28c74ea7b8d7e3/packages/Webkul/Admin/src/Http/Controllers/Sales/RefundController.php#L158">RefundController.php</a>, <a href="https://github.com/bagisto/bagisto/blob/4be81120c8b133a7732ff1cf1f28c74ea7b8d7e3/packages/Webkul/Stripe/src/Http/Controllers/StripeController.php#L148-L152">StripeController.php</a>).</td>
+          <td data-label="Check"><a href="https://github.com/bagisto/bagisto/blob/4be81120c8b133a7732ff1cf1f28c74ea7b8d7e3/packages/Webkul/Admin/src/Http/Controllers/Sales/RefundController.php#L158">code</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">Medusa<div class="commit">medusajs/medusa 3cc37a3</div></td>
+          <td data-label="Word"><span class="word word-never">never</span></td>
+          <td class="why" data-label="What the code does">The Stripe provider calls <code>stripe.refunds.create</code>, throws the returned refund away and returns the old payment data, and the payment module then sets the refund status to succeeded (<a href="https://github.com/medusajs/medusa/blob/3cc37a33724dda477ab13bfe7c950c5c4ba949a1/packages/modules/providers/payment-stripe/src/core/stripe-base.ts#L455-L486">stripe-base.ts</a>, <a href="https://github.com/medusajs/medusa/blob/3cc37a33724dda477ab13bfe7c950c5c4ba949a1/packages/modules/payment/src/services/payment-module.ts#L960-L985">payment-module.ts</a>). The webhook has no handler for any Stripe refund event, so a later failure is not recorded (<a href="https://github.com/medusajs/medusa/blob/3cc37a33724dda477ab13bfe7c950c5c4ba949a1/packages/modules/providers/payment-stripe/src/core/stripe-base.ts#L792-L888">stripe-base.ts</a>); public report: <a href="https://github.com/medusajs/medusa/issues/18593">medusajs/medusa issue 18593</a>.</td>
+          <td data-label="Check"><a href="https://github.com/medusajs/medusa/blob/3cc37a33724dda477ab13bfe7c950c5c4ba949a1/packages/modules/providers/payment-stripe/src/core/stripe-base.ts#L455-L486">code</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">Spree<div class="commit">spree v6.1.1</div></td>
+          <td data-label="Word"><span class="word word-never">never</span></td>
+          <td class="why" data-label="What the code does">On the latest release v6.1.1 the Stripe gateway records the refund as completed as soon as Stripe returns a refund id, and its webhook supports only three <code>payment_intent</code> events, so a later failure is not recorded (<a href="https://github.com/spree/spree/blob/e9c2c6b28486fd2cbec0c53ee962684e761d575f/spree/providers/stripe/app/models/spree_stripe/gateway.rb#L230-L238">gateway at v6.1.1</a>, <a href="https://github.com/spree/spree/blob/e9c2c6b28486fd2cbec0c53ee962684e761d575f/spree/providers/stripe/app/models/spree_stripe/gateway/webhooks.rb#L18-L28">webhooks.rb at v6.1.1</a>). Spree merged <a href="https://github.com/spree/spree/pull/15769">pull 15769</a> on 27 December for 6.2, not yet released, which keeps a pending refund requested and reads refund events (<a href="https://github.com/spree/spree/blob/bb605d2547dc0231efb3113568185e0be9972d36/spree/providers/stripe/app/models/spree_stripe/gateway.rb#L231-L258">merged gateway</a>, <a href="https://github.com/spree/spree/blob/bb605d2547dc0231efb3113568185e0be9972d36/spree/providers/stripe/app/models/spree_stripe/gateway/webhooks.rb#L18-L41">merged webhooks</a>).</td>
+          <td data-label="Check"><a href="https://github.com/spree/spree/blob/e9c2c6b28486fd2cbec0c53ee962684e761d575f/spree/providers/stripe/app/models/spree_stripe/gateway.rb#L230-L238">code</a>, <a href="https://github.com/spree/spree/pull/15769">pull 15769</a></td>
+        </tr>
+        <tr>
+          <td data-label="System">Sylius<div class="commit">Sylius/StripePlugin ceb502d</div></td>
+          <td data-label="Word"><span class="word word-never">never</span></td>
+          <td class="why" data-label="What the code does">The Web Elements refund handler creates the refund, stores it and completes the refund request without reading Stripe's status (<a href="https://github.com/Sylius/StripePlugin/blob/ceb502ddb8cc7dba646988100af4146c723701a9/src/CommandHandler/WebElements/RefundPaymentRequestHandler.php#L86-L113">RefundPaymentRequestHandler.php</a>). The payment becomes refunded when <code>latest_charge.refunded</code> is true, and the webhook event list has no <code>refund.failed</code> processor, so a later failure is not recorded (<a href="https://github.com/Sylius/StripePlugin/blob/ceb502ddb8cc7dba646988100af4146c723701a9/src/Provider/Transition/WebElements/PaymentIntentTransitionProvider.php#L42-L80">PaymentIntentTransitionProvider.php</a>, <a href="https://github.com/Sylius/StripePlugin/blob/ceb502ddb8cc7dba646988100af4146c723701a9/config/services/processors.php#L29-L47">processors.php</a>); public report: <a href="https://github.com/Sylius/StripePlugin/issues/139">Sylius/StripePlugin issue 139</a>.</td>
+          <td data-label="Check"><a href="https://github.com/Sylius/StripePlugin/blob/ceb502ddb8cc7dba646988100af4146c723701a9/src/CommandHandler/WebElements/RefundPaymentRequestHandler.php#L86-L113">code</a>, <a href="https://github.com/Sylius/StripePlugin/issues/139">issue 139</a></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>The plugin is repaired. What about the old refunds?</h2>
+    <p>A repair handles new refunds, not refunds already recorded as refunded (<a href="https://github.com/mollie/WooCommerce/releases/tag/8.2.1">Mollie 8.2.1</a>, <a href="https://github.com/spree/spree/pull/15769">Spree pull 15769</a>).</p>
+    <table>
+      <thead>
+        <tr>
+          <th>System</th>
+          <th>Repair</th>
+          <th>How a shop finds old cases</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-label="System">Mollie for WooCommerce</td>
+          <td data-label="Repair">Repaired in <a href="https://github.com/mollie/WooCommerce/releases/tag/8.2.1">8.2.1</a> on 1 December 2026 (<a href="https://github.com/mollie/WooCommerce/issues/1152">issue 1152</a>).</td>
+          <td data-label="How a shop finds old cases">List refunds marked paid back with no Mollie <code>re_</code> note, written after Mollie accepts (<a href="https://github.com/mollie/WooCommerce/blob/9096b4365acb720786b8aaffee26b94774a32f4d/src/Payment/MolliePayment.php#L225-L233">MolliePayment.php at 8.2.2</a>).</td>
+        </tr>
+        <tr>
+          <td data-label="System">Spree</td>
+          <td data-label="Repair">Repaired 27 December 2026 by <a href="https://github.com/spree/spree/pull/15769">pull 15769</a>, merged for 6.2 and <a href="https://github.com/spree/spree/releases/tag/v6.1.1">not released</a>.</td>
+          <td data-label="How a shop finds old cases">Compare completed refunds up to 6.1.1 with Stripe status: the released gateway stored pending as completed and dropped refund events (<a href="https://github.com/spree/spree/blob/e9c2c6b28486fd2cbec0c53ee962684e761d575f/spree/providers/stripe/app/models/spree_stripe/gateway.rb#L230-L238">gateway at v6.1.1</a>).</td>
+        </tr>
+        <tr>
+          <td data-label="System">Adyen for Magento</td>
+          <td data-label="Repair">Open (<a href="https://github.com/Adyen/adyen-magento2/issues/3406">issue 3406</a>); our free check is <a href="https://github.com/arian-gogani/adyen-magento-refund-check">adyen-magento-refund-check</a>.</td>
+          <td data-label="How a shop finds old cases">Run the read-only query in <a href="https://github.com/arian-gogani/adyen-magento-refund-check">our free check</a> on a database copy to list credit memos recorded as completed after a refused Adyen REFUND webhook.</td>
+        </tr>
+        <tr>
+          <td data-label="System">Amazon Pay for WooCommerce</td>
+          <td data-label="Repair">Open (<a href="https://github.com/saucal/woocommerce-gateway-amazon-pay/issues/350">issue 350</a>).</td>
+          <td data-label="How a shop finds old cases">Look for refunds marked paid back with an empty <code>amazon_refund_id</code>, stored by the V2 handler when Amazon refuses the refund (<a href="https://github.com/saucal/woocommerce-gateway-amazon-pay/blob/3325dfb21c1e21fabbfbe97b59b56fd09a144418/includes/class-wc-gateway-amazon-payments-advanced.php#L2693-L2702">code at 2.7.0</a>).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>How we checked</h2>
+    <p>On 26 and 27 December 2026 we read the public source of each system on GitHub at the commit named in the table, for example <a href="https://github.com/saleor/apps/blob/8ab03458d51e2dd445ebdbcdab192e7244d68582/apps/stripe/src/app/api/webhooks/stripe/stripe-object-handlers/stripe-refund-handler.ts#L163-L175">Saleor at 8ab0345</a>, and we did not run the shops. Medusa <a href="https://github.com/medusajs/medusa/issues/18593">issue 18593</a>, Sylius <a href="https://github.com/Sylius/StripePlugin/issues/139">issue 139</a> and Spree <a href="https://github.com/spree/spree/pull/15769">pull 15769</a> are the public reports named in the table, and WooCommerce <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/issues/5697">issue 5697</a>, <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/pull/6204">pull 6204</a> and Solidus <a href="https://github.com/solidusio/solidus_stripe/issues/265">issue 265</a> are the vendors' own public records.</p>
+
+    <footer>
+      <p>This page describes public source code on 26 and 27 December 2026 at the commits linked in the table; if a later commit changes a line, <a href="https://github.com/arian-gogani/trustmere-site/issues/new">open an issue</a> and we will update the row.</p>
+      <p>Made by <a href="https://arian-gogani.github.io/trustmere-site">Latebind</a>; corrections are welcome as an <a href="https://github.com/arian-gogani/trustmere-site/issues/new">issue</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>
