@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'none'">
+  <title>Automatic refund of superseded duplicate payment for order 10042</title>
+  <meta name="description" content="What the Mollie refund text Automatic refund of superseded duplicate payment for order means, when it is right, when Shopware Mollie plugin 5.3.0 to 5.11.0 sent it by mistake, and how to find old refunds in five minutes.">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b1b1b;
+      --muted: #4a4a4a;
+      --line: #cfcfcf;
+      --paper: #f7f6f2;
+      --card: #ffffff;
+      --problem: #8a1f1f;
+      --ok: #1d5a32;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    .lang {
+      margin: 0 0 0.75rem;
+      text-align: right;
+      font-size: 0.95rem;
+    }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 0.75rem;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 1.4rem 0 0.5rem;
+    }
+    p { margin: 0 0 0.85rem; }
+    .lead { color: var(--muted); }
+    a { color: #1a4d8c; overflow-wrap: anywhere; }
+    code { overflow-wrap: anywhere; }
+    ul, ol { margin: 0.2rem 0 0.9rem; padding-left: 1.2rem; }
+    li { margin: 0.35rem 0; }
+    .wrong { color: var(--problem); }
+    .say { color: var(--ok); }
+    footer {
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    footer p { margin: 0 0 0.55rem; }
+    @media (min-width: 720px) {
+      main { padding: 2rem 1.5rem 3rem; }
+      h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="lang"><a href="de/" lang="de">Deutsch</a></p>
+    <h1>Automatic refund of superseded duplicate payment for order 10042</h1>
+    <p class="lead">This is the description the Mollie Payments plugin for Shopware 6 writes when it refunds an older Mollie payment by itself. The number at the end is your Shopware order number; 10042 is an example. In plugin versions 5.3.0 to 5.11.0 this could also refund a real payment by mistake. Version 5.12.0 fixed that on 17 December 2026. This page is not from Mollie or Shopware; every fact links to its source.</p>
+
+    <h2>What the sentence means</h2>
+    <p>In plain words: the plugin thought the order had been paid twice. It kept the newer payment and sent the other one back to the customer. The fixed text it sends to Mollie is <code>Automatic refund of superseded duplicate payment for order %s</code>, with the order number in place of <code>%s</code>.</p>
+    <ul>
+      <li><strong>Where it comes from:</strong> the plugin's duplicate payment reconciler builds this exact description for the Mollie refund (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Payment/DuplicatePaymentReconciler.php#L169">DuplicatePaymentReconciler.php line 169</a>). The same text is still used in 5.12.0 for real duplicates (<a href="https://github.com/mollie/Shopware6/blob/12eff978f0493e66502dea3d997c7855874b8e1e/shopware/Component/Payment/DuplicatePaymentReconciler.php#L181">line 181</a>).</li>
+      <li><strong>Since when:</strong> plugin 5.3.0, released on 22 July 2026, added it: "After a successful payment, older duplicate Mollie payments of the order are automatically cancelled or refunded" (<a href="https://github.com/mollie/Shopware6/blob/v5.3.0/CHANGELOG_en-GB.md#L3">changelog line 3</a>, <a href="https://github.com/mollie/Shopware6/releases/tag/v5.3.0">release 5.3.0</a>).</li>
+      <li><strong>Where it shows:</strong> the refund goes straight to Mollie. It is not written to the shop's <code>mollie_refund</code> table, unlike a refund made from the Shopware admin, so you may see it only in Mollie's reports (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Payment/DuplicatePaymentReconciler.php#L160-L171">the refund call</a>, <a href="https://github.com/mollie/Shopware6/blob/12eff978f0493e66502dea3d997c7855874b8e1e/shopware/Component/Refund/RefundPersister.php#L61-L86">how ordinary refunds are stored</a>).</li>
+    </ul>
+
+    <h2>When it is right, and when it was a mistake</h2>
+    <p><strong>Right: the customer paid twice.</strong> Two separate Mollie payments for the same order were both paid, and the plugin refunded the older one (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Payment/DuplicatePaymentReconciler.php#L69-L87">the reconciler loop</a>). The customer has their extra payment back; you keep one payment for the order.</p>
+    <p><strong>A mistake: the plugin refunded the real payment.</strong> In versions 5.3.0 to 5.11.0, a payment method switch could leave two Shopware transactions pointing at the same paid Mollie payment (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Mollie/Gateway/MollieGateway.php#L538-L540">MollieGateway.php lines 538 to 540</a>; the plugin's own 5.12.0 test note says this at <a href="https://github.com/mollie/Shopware6/blob/12eff978f0493e66502dea3d997c7855874b8e1e/tests/Unit/Payment/DuplicatePaymentReconcilerTest.php#L264-L275">lines 264 to 275</a>). The plugin then treated that paid payment as the older duplicate and refunded it (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Payment/DuplicatePaymentReconciler.php#L69-L87">the reconciler loop</a>). The customer got their money back for an order that was not paid twice.</p>
+    <p><strong>Repaired: Mollie fixed it in 5.12.0 on 17 December 2026.</strong> The changelog says: "Paid payments are no longer refunded as duplicates after a payment method switch" (<a href="https://github.com/mollie/Shopware6/blob/v5.12.0/CHANGELOG_en-GB.md#L8">changelog line 8</a>, <a href="https://github.com/mollie/Shopware6/releases/tag/v5.12.0">release 5.12.0</a>). Updating to 5.12.0 or newer stops new cases. Refunds already sent stay in Mollie's reports.</p>
+    <p>Whether a particular refund was right depends on its order, not only on the sentence. The quick check below finds the refunds; then look at the payments for those orders.</p>
+
+    <h2>How to look in five minutes</h2>
+    <ol>
+      <li><strong>Export your Mollie refunds as CSV.</strong> In the Mollie dashboard open <code>Reports &gt; Balance report</code> and export the months you want as CSV. The Balance report includes refunds, and so does <code>Reports &gt; Settlements</code> (<a href="https://docs.mollie.com/docs/balance-report">Mollie Balance report</a>, <a href="https://docs.mollie.com/docs/settlement-report">Settlement report</a>). Choose the months since July 2026.</li>
+      <li><strong>Search the CSV</strong> for <code>Automatic refund of superseded duplicate payment for order</code>. Every hit has the order number in the description.</li>
+      <li><strong>Or run the check</strong> below: <code>python3 -I check.py your-export.csv</code>. It lists each matching refund with order number, date, amount and the sum. It accepts comma or semicolon files and German amounts such as <code>49,90</code>. If your CSV uses other column names, name them with <code>--description-column</code> and <code>--amount-column</code> (<a href="check/README.md">check README</a>).</li>
+      <li><strong>Check the payments for each hit.</strong> A hit only says the refund exists; the CSV alone cannot say whether it was right. In Mollie, compare the payments for that order: two separate paid payments means a real double payment. In the shop data, two Shopware transactions with one Mollie payment id means the 5.3.0 to 5.11.0 mistake. The two read-only SELECT queries in <a href="check/queries.sql">queries.sql</a> look for shared payment ids and orders with more than one stored refund. Run them on a copy or replica of the shop database.</li>
+    </ol>
+    <p>No hits in the export means no refund with this sentence in that period.</p>
+
+    <h2>What to do then</h2>
+    <ul>
+      <li><strong>Update the plugin to 5.12.0 or newer.</strong> That stops new refunds of real payments after a payment method switch (<a href="https://github.com/mollie/Shopware6/releases/tag/v5.12.0">release 5.12.0</a>).</li>
+      <li><strong>For a real double payment, nothing is missing.</strong> The customer paid twice and got the extra payment back.</li>
+      <li><strong>For a refund from the 5.3.0 to 5.11.0 mistake, the customer has the money back and you were not paid for that order.</strong> Ask the customer to pay again, and show them the refund sentence from Mollie so they can find the refund on their statement. If the order has not shipped, you can also cancel it. These are practical steps, not legal advice.</li>
+      <li><strong>Talk to Mollie.</strong> Contact Mollie through <a href="https://www.mollie.com/en/contact">mollie.com/contact</a> or your Mollie account, and give them the order numbers and refund IDs from the CSV. Keep the export with the sentence as your record.</li>
+    </ul>
+
+    <h2>The free check to download</h2>
+    <p>The check reads a Mollie CSV and prints the refunds with this sentence. It uses the Python standard library only, never connects to your shop, never calls Mollie or Shopware, and changes nothing (<a href="check/README.md">README</a>). It was tested on invented rows only; the plugin was not run (<a href="check/output.txt">sample output</a>).</p>
+    <ul>
+      <li><a href="check/check.py" download>check.py</a>: the check. Run <code>python3 -I check.py your-export.csv</code> with your CSV next to it.</li>
+      <li><a href="check/README.md" download>README.md</a>: how to use it, the CSV columns and the optional <code>--shop</code> mode.</li>
+      <li><a href="check/queries.sql" download>queries.sql</a>: two read-only MySQL SELECT statements for your shop database.</li>
+      <li><a href="check/sample/refunds.csv" download>sample/refunds.csv</a> and <a href="check/sample/shop.json" download>sample/shop.json</a>: invented sample data. Run <code>python3 -I check.py</code> to try it.</li>
+      <li><a href="check/test_check.py" download>test_check.py</a>, <a href="check/output.txt" download>output.txt</a>, <a href="check/SOURCES.md" download>SOURCES.md</a> and <a href="check/LICENSE" download>LICENSE</a>: tests, saved output, sources and MIT licence.</li>
+    </ul>
+
+    <footer>
+      <p>Made by <a href="https://arian-gogani.github.io/trustmere-site">Latebind</a>. Questions can be asked as an issue in <a href="https://github.com/arian-gogani/refund-scan/issues">github.com/arian-gogani/refund-scan</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>

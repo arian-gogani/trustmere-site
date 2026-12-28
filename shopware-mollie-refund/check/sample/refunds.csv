@@ -1,0 +1,4 @@
+Date,Transaction type,Payment method,Transactie referentie,Omschrijving,Uitbetalingsbedrag,Uitbetalingsvaluta
+2026-08-12 10:00:00,refund,refund,re_madeup_wrong,"Automatic refund of superseded duplicate payment for order 10042","-49,90",EUR
+2026-08-13 11:00:00,refund,refund,re_madeup_right,Automatic refund of superseded duplicate payment for order 10044,-25.00,EUR
+2026-08-14 12:00:00,payment,ideal,tr_madeup_clean,Order 10043,19.00,EUR

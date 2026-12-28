@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'none'">
+  <title>Automatic refund of superseded duplicate payment for order 10042</title>
+  <meta name="description" content="Was der Mollie-Erstattungstext Automatic refund of superseded duplicate payment for order bedeutet, wann er stimmt, wann das Shopware-Mollie-Plugin 5.3.0 bis 5.11.0 ihn versehentlich geschrieben hat und wie Sie alte Erstattungen in fünf Minuten finden.">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b1b1b;
+      --muted: #4a4a4a;
+      --line: #cfcfcf;
+      --paper: #f7f6f2;
+      --card: #ffffff;
+      --problem: #8a1f1f;
+      --ok: #1d5a32;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    .lang {
+      margin: 0 0 0.75rem;
+      text-align: right;
+      font-size: 0.95rem;
+    }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 0.75rem;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 1.4rem 0 0.5rem;
+    }
+    p { margin: 0 0 0.85rem; }
+    .lead { color: var(--muted); }
+    a { color: #1a4d8c; overflow-wrap: anywhere; }
+    code { overflow-wrap: anywhere; }
+    ul, ol { margin: 0.2rem 0 0.9rem; padding-left: 1.2rem; }
+    li { margin: 0.35rem 0; }
+    .wrong { color: var(--problem); }
+    .say { color: var(--ok); }
+    footer {
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    footer p { margin: 0 0 0.55rem; }
+    @media (min-width: 720px) {
+      main { padding: 2rem 1.5rem 3rem; }
+      h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="lang"><a href="../" lang="en">English</a></p>
+    <h1>Automatic refund of superseded duplicate payment for order 10042</h1>
+    <p class="lead">Diesen Satz schreibt das Mollie-Plugin für Shopware 6, wenn es eine ältere Mollie-Zahlung derselben Bestellung selbst zurückzahlt. Die Zahl am Ende ist Ihre Shopware-Bestellnummer; 10042 ist ein Beispiel. In den Plugin-Versionen 5.3.0 bis 5.11.0 konnte das auch eine echte Zahlung treffen. Version 5.12.0 hat das am 17. Dezember 2026 behoben. Diese Seite ist nicht von Mollie oder Shopware; jede Angabe führt zur Quelle.</p>
+
+    <h2>Was der Satz bedeutet</h2>
+    <p>Einfach gesagt: Das Plugin hielt die Bestellung für doppelt bezahlt. Es behielt die neuere Zahlung und schickte die andere an den Kunden zurück. Den festen Text schickt es auf Englisch an Mollie: <code>Automatic refund of superseded duplicate payment for order %s</code>, mit der Bestellnummer an der Stelle von <code>%s</code>.</p>
+    <ul>
+      <li><strong>Woher er kommt:</strong> Der Duplicate-Payment-Reconciler des Plugins baut genau diesen Text für die Mollie-Erstattung (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Payment/DuplicatePaymentReconciler.php#L169">DuplicatePaymentReconciler.php Zeile 169</a>). Auch in 5.12.0 wird derselbe Text für echte Doppelzahlungen verwendet (<a href="https://github.com/mollie/Shopware6/blob/12eff978f0493e66502dea3d997c7855874b8e1e/shopware/Component/Payment/DuplicatePaymentReconciler.php#L181">Zeile 181</a>).</li>
+      <li><strong>Seit wann:</strong> Plugin 5.3.0 vom 22. Juli 2026 hat das eingeführt: "Nach einer erfolgreichen Zahlung werden ältere, doppelte Mollie-Zahlungen der Bestellung automatisch storniert oder erstattet" (<a href="https://github.com/mollie/Shopware6/blob/v5.3.0/CHANGELOG_de-DE.md#L3">Changelog Zeile 3</a>, <a href="https://github.com/mollie/Shopware6/releases/tag/v5.3.0">Release 5.3.0</a>).</li>
+      <li><strong>Wo er auftaucht:</strong> Die Erstattung geht direkt an Mollie. Sie wird nicht in die Tabelle <code>mollie_refund</code> des Shops geschrieben, anders als eine Erstattung aus der Shopware-Administration. Deshalb sehen Sie sie unter Umständen nur in den Berichten von Mollie (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Payment/DuplicatePaymentReconciler.php#L160-L171">der Erstattungsaufruf</a>, <a href="https://github.com/mollie/Shopware6/blob/12eff978f0493e66502dea3d997c7855874b8e1e/shopware/Component/Refund/RefundPersister.php#L61-L86">wie normale Erstattungen gespeichert werden</a>).</li>
+    </ul>
+
+    <h2>Wann er stimmt und wann es ein Fehler war</h2>
+    <p><strong>Richtig: Der Kunde hat zweimal bezahlt.</strong> Zwei getrennte Mollie-Zahlungen für dieselbe Bestellung waren beide bezahlt, und das Plugin hat die ältere erstattet (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Payment/DuplicatePaymentReconciler.php#L69-L87">die Schleife im Reconciler</a>). Der Kunde hat seine zusätzliche Zahlung zurück; Sie behalten eine Zahlung für die Bestellung.</p>
+    <p><strong>Ein Fehler: Das Plugin hat die echte Zahlung erstattet.</strong> In den Versionen 5.3.0 bis 5.11.0 konnten nach einem Wechsel der Zahlungsart zwei Shopware-Transaktionen auf dieselbe bezahlte Mollie-Zahlung zeigen (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Mollie/Gateway/MollieGateway.php#L538-L540">MollieGateway.php Zeilen 538 bis 540</a>; der Testhinweis des Plugins in 5.12.0 sagt das unter <a href="https://github.com/mollie/Shopware6/blob/12eff978f0493e66502dea3d997c7855874b8e1e/tests/Unit/Payment/DuplicatePaymentReconcilerTest.php#L264-L275">Zeilen 264 bis 275</a>). Das Plugin hielt diese bezahlte Zahlung dann für die ältere Doppelzahlung und erstattete sie (<a href="https://github.com/mollie/Shopware6/blob/d3191056b929cfa8e8470e674ac87842c0acce70/shopware/Component/Payment/DuplicatePaymentReconciler.php#L69-L87">die Schleife im Reconciler</a>). Der Kunde bekam das Geld zurück, obwohl er die Bestellung nicht zweimal bezahlt hatte.</p>
+    <p><strong>Behoben: Mollie hat das in 5.12.0 am 17. Dezember 2026 repariert.</strong> Im Changelog steht: "Bezahlte Zahlungen werden nach Zahlungsartwechsel nicht mehr als Doppelzahlung erstattet" (<a href="https://github.com/mollie/Shopware6/blob/v5.12.0/CHANGELOG_de-DE.md#L8">Changelog Zeile 8</a>, <a href="https://github.com/mollie/Shopware6/releases/tag/v5.12.0">Release 5.12.0</a>). Ein Update auf 5.12.0 oder neuer verhindert neue Fälle. Bereits gesendete Erstattungen bleiben in den Berichten von Mollie.</p>
+    <p>Ob eine bestimmte Erstattung richtig war, hängt von ihrer Bestellung ab, nicht nur von dem Satz. Der schnelle Check unten findet die Erstattungen; danach sehen Sie sich die Zahlungen zu diesen Bestellungen an.</p>
+
+    <h2>In fünf Minuten nachsehen</h2>
+    <ol>
+      <li><strong>Mollie-Erstattungen als CSV exportieren.</strong> Öffnen Sie im Mollie-Dashboard <code>Berichte &gt; Saldenübersicht</code> und exportieren Sie die gewünschten Monate als CSV. Die Saldenübersicht enthält Erstattungen, ebenso <code>Berichte &gt; Abrechnungen</code> (<a href="https://docs.mollie.com/docs/balance-report">Mollie Balance report</a>, <a href="https://docs.mollie.com/docs/settlement-report">Settlement report</a>). Wählen Sie die Monate seit Juli 2026.</li>
+      <li><strong>Die CSV nach dem Satz durchsuchen:</strong> <code>Automatic refund of superseded duplicate payment for order</code>. Jeder Treffer nennt die Bestellnummer in der Beschreibung.</li>
+      <li><strong>Oder den Check unten laufen lassen:</strong> <code>python3 -I check.py ihre-export.csv</code>. Er listet jede passende Erstattung mit Bestellnummer, Datum, Betrag und Summe. Komma- und Semikolon-Dateien sowie deutsche Beträge wie <code>49,90</code> funktionieren. Bei anderen Spaltennamen helfen <code>--description-column</code> und <code>--amount-column</code> (<a href="../check/README.md">README des Checks</a>).</li>
+      <li><strong>Die Zahlungen zu jedem Treffer prüfen.</strong> Ein Treffer sagt nur, dass die Erstattung existiert; die CSV allein sagt nicht, ob sie richtig war. Vergleichen Sie in Mollie die Zahlungen zu dieser Bestellung: Zwei getrennte bezahlte Zahlungen bedeuten eine echte Doppelzahlung. Zwei Shopware-Transaktionen mit derselben Mollie-Payment-ID bedeuten den Fehler aus 5.3.0 bis 5.11.0. Die beiden lesenden SELECT-Abfragen in <a href="../check/queries.sql">queries.sql</a> suchen nach geteilten Payment-IDs und Bestellungen mit mehr als einer gespeicherten Erstattung. Führen Sie sie auf einer Kopie oder einem Replica der Shop-Datenbank aus.</li>
+    </ol>
+    <p>Keine Treffer im Export heißt: In diesem Zeitraum gibt es keine Erstattung mit diesem Satz.</p>
+
+    <h2>Was Sie dann tun</h2>
+    <ul>
+      <li><strong>Das Plugin auf 5.12.0 oder neuer aktualisieren.</strong> Das verhindert neue Erstattungen echter Zahlungen nach einem Zahlungsartwechsel (<a href="https://github.com/mollie/Shopware6/releases/tag/v5.12.0">Release 5.12.0</a>).</li>
+      <li><strong>Bei einer echten Doppelzahlung fehlt nichts.</strong> Der Kunde hat zweimal bezahlt und die zusätzliche Zahlung zurückbekommen.</li>
+      <li><strong>Bei einer Erstattung aus dem Fehler in 5.3.0 bis 5.11.0 hat der Kunde den Betrag zurück und Sie haben für die Bestellung kein Geld behalten.</strong> Bitten Sie den Kunden, erneut zu zahlen, und zeigen Sie ihm den Erstattungssatz aus Mollie, damit er die Erstattung auf seinem Kontoauszug findet. Wenn die Bestellung noch nicht versandt ist, können Sie sie auch stornieren. Das sind praktische Schritte, keine Rechtsberatung.</li>
+      <li><strong>Mit Mollie sprechen.</strong> Kontaktieren Sie Mollie über <a href="https://www.mollie.com/de/contact">mollie.com/de/contact</a> oder Ihr Mollie-Konto und nennen Sie die Bestellnummern und Erstattungs-IDs aus der CSV. Bewahren Sie den Export mit dem Satz als Nachweis auf.</li>
+    </ul>
+
+    <h2>Der kostenlose Check zum Herunterladen</h2>
+    <p>Der Check liest eine Mollie-CSV und gibt die Erstattungen mit diesem Satz aus. Er braucht nur die Python-Standardbibliothek, verbindet sich nie mit Ihrem Shop, ruft Mollie oder Shopware nicht auf und ändert nichts (<a href="../check/README.md">README</a>). Er wurde nur mit erfundenen Zeilen getestet; das Plugin wurde nicht ausgeführt (<a href="../check/output.txt">Beispielausgabe</a>).</p>
+    <ul>
+      <li><a href="../check/check.py" download>check.py</a>: der Check. Führen Sie <code>python3 -I check.py ihre-export.csv</code> aus, mit Ihrer CSV im selben Ordner.</li>
+      <li><a href="../check/README.md" download>README.md</a>: Bedienung, CSV-Spalten und der optionale <code>--shop</code>-Modus.</li>
+      <li><a href="../check/queries.sql" download>queries.sql</a>: zwei lesende MySQL-SELECT-Abfragen für Ihre Shop-Datenbank.</li>
+      <li><a href="../check/sample/refunds.csv" download>sample/refunds.csv</a> und <a href="../check/sample/shop.json" download>sample/shop.json</a>: erfundene Beispieldaten. Mit <code>python3 -I check.py</code> testen.</li>
+      <li><a href="../check/test_check.py" download>test_check.py</a>, <a href="../check/output.txt" download>output.txt</a>, <a href="../check/SOURCES.md" download>SOURCES.md</a> und <a href="../check/LICENSE" download>LICENSE</a>: Tests, gespeicherte Ausgabe, Quellen und MIT-Lizenz.</li>
+    </ul>
+
+    <footer>
+      <p>Gemacht von <a href="https://arian-gogani.github.io/trustmere-site">Latebind</a>. Fragen können als Issue in <a href="https://github.com/arian-gogani/refund-scan/issues">github.com/arian-gogani/refund-scan</a> gestellt werden.</p>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+refund 10042 2026-08-12 10:00:00 49.90 EUR  Automatic refund of superseded duplicate payment for order 10042
+  likely wrong
+refund 10044 2026-08-13 11:00:00 25.00 EUR  Automatic refund of superseded duplicate payment for order 10044
+  likely right
+matching refunds: 2
+sum: 74.90 EUR
+likely wrong: 1
+likely right: 1
+not enough data: 0
+shared payment id orders: 1
+  order 10042 payment tr_madeup_9f3a transactions 2
+returns with more than one refund: 1
+  order 10046 return cccccccccccccccccccccccccccccc46 refunds 2
+plugin was not run
