@@ -1,0 +1,13 @@
+order_id,status,billing_email,total,currency,date_created,transaction_id,stripe_intent_id,stripe_charge_captured,payment_method
+201,processing,shopper.a@example.com,49.90,EUR,2026-10-29 12:10:32,ch_madeup_a1,pi_madeup_a1,yes,stripe
+202,processing,shopper.a@example.com,49.90,EUR,2026-10-29 12:10:34,ch_madeup_a2,pi_madeup_a2,yes,stripe
+301,processing,shopper.b@example.com,50.00,EUR,2026-12-21 10:03:10,ch_madeup_b2,pi_madeup_b2,yes,stripe
+401,failed,shopper.c@example.com,50.00,EUR,2026-12-21 11:00:00,,,no,stripe
+501,processing,twice.buyer@example.com,20.00,EUR,2026-10-01 09:00:00,ch_madeup_ok1,pi_madeup_ok1,yes,stripe
+502,processing,twice.buyer@example.com,20.00,EUR,2026-10-01 12:00:00,ch_madeup_ok2,pi_madeup_ok2,yes,stripe
+601,processing,renew@example.com,15.00,EUR,2026-11-01 08:00:00,ch_madeup_re1,pi_madeup_re1,yes,stripe
+602,processing,renew@example.com,15.00,EUR,2026-12-01 08:00:00,ch_madeup_re2,pi_madeup_re2,yes,stripe
+701,processing,refunded@example.com,30.00,EUR,2026-10-15 14:00:00,ch_madeup_rf1,pi_madeup_rf1,yes,stripe
+801,on-hold,auth@example.com,40.00,EUR,2026-10-16 16:00:00,ch_madeup_au1,pi_madeup_au1,no,stripe
+802,processing,auth@example.com,40.00,EUR,2026-10-16 16:01:00,ch_madeup_au2,pi_madeup_au2,yes,stripe
+901,processing,shopper.a@example.com,49.90,EUR,2026-10-29 12:10:33,ch_madeup_s2,pi_madeup_s2,yes,stripe

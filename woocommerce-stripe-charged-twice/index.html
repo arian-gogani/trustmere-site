@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'none'">
+  <title>WooCommerce Stripe: customer charged twice. How to find every case</title>
+  <meta name="description" content="One customer says they were charged twice with WooCommerce Stripe. How to see if others were hit too, which plugin versions still matter, and how to find every case with Stripe and a free check.">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b1b1b;
+      --muted: #4a4a4a;
+      --line: #cfcfcf;
+      --paper: #f7f6f2;
+      --card: #ffffff;
+      --problem: #8a1f1f;
+      --ok: #1d5a32;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    .lang {
+      margin: 0 0 0.75rem;
+      text-align: right;
+      font-size: 0.95rem;
+    }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 0.75rem;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 1.4rem 0 0.5rem;
+    }
+    p { margin: 0 0 0.85rem; }
+    .lead { color: var(--muted); }
+    a { color: #1a4d8c; overflow-wrap: anywhere; }
+    code { overflow-wrap: anywhere; }
+    ul, ol { margin: 0.2rem 0 0.9rem; padding-left: 1.2rem; }
+    li { margin: 0.35rem 0; }
+    .wrong { color: var(--problem); }
+    .say { color: var(--ok); }
+    .table-wrap { overflow-x: auto; margin: 0 0 0.9rem; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--card);
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 0.45rem 0.5rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #efece4; }
+    footer {
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    footer p { margin: 0 0 0.55rem; }
+    @media (max-width: 640px) {
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { position: absolute; left: -9999px; }
+      tr { margin: 0 0 0.75rem; border: 1px solid var(--line); background: var(--card); }
+      td { border: 0; border-bottom: 1px solid var(--line); }
+      td:last-child { border-bottom: 0; }
+      td::before {
+        content: attr(data-label);
+        display: block;
+        font-weight: bold;
+        margin-bottom: 0.15rem;
+      }
+    }
+    @media (min-width: 720px) {
+      main { padding: 2rem 1.5rem 3rem; }
+      h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="lang"><a href="de/" lang="de">Deutsch</a></p>
+    <h1>WooCommerce Stripe: customer charged twice. How to find every case</h1>
+    <p class="lead">A customer writes that the card was charged twice. This page is for the next question: did it happen to anyone else? The official WooCommerce Stripe Payment Gateway plugin can take the money, lose the answer, and leave the shop looking unpaid. Plugin 11.2.0 of 10 November 2026 closed one of those paths. One path on the older card form was still open in <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/issues/6353">issue 6353</a> on 28 December 2026. This page is not from WooCommerce or Stripe. Every fact links to its source. The plugin was not run.</p>
+
+    <h2>One customer complained. Are there more?</h2>
+    <p>Start with the person who wrote. Then look for the same pattern on other customers. A complaint is one sign. Other customers may have paid twice and said nothing, or paid once while the shop still shows the order as failed or pending.</p>
+    <ol>
+      <li>In Stripe, search the complaining customer's email and open every successful payment from that checkout (<a href="https://docs.stripe.com/dashboard/search">Dashboard search</a>).</li>
+      <li>In WooCommerce, open the orders for that email. Note whether you see two paid orders, one paid order, or a failed or pending order (<a href="https://woocommerce.com/document/managing-orders/">Managing orders</a>, <a href="https://woocommerce.com/document/managing-orders/order-statuses/">order statuses</a>).</li>
+      <li>Then look wider: other customers, other dates, failed orders after a checkout error. The five-minute Stripe look below covers the complaint. The check with the two exports covers the rest of the shop.</li>
+    </ol>
+    <p>A public WordPress thread describes shops where a lost checkout answer led to a second paid order (<a href="https://wordpress.org/support/topic/duplicate-stripe-charges-after-http-499-checkout-errors-on-two-woocommerce-sites/">WordPress support thread</a>). Plugin support answered there and pointed to the protection that later shipped in 11.2.0.</p>
+
+    <h2>Three things that can happen</h2>
+    <p>The same lost answer can leave three different pictures. Look at Stripe and at the shop together.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>What you see</th>
+            <th>What happened</th>
+            <th>Where it was reported</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="What you see">Two paid orders, two Stripe payments, same cart</td>
+            <td data-label="What happened">The first checkout charged the card and marked the order paid. The shopper never saw the confirmation, paid again, and a second order and charge appeared.</td>
+            <td data-label="Where it was reported"><a href="https://wordpress.org/support/topic/duplicate-stripe-charges-after-http-499-checkout-errors-on-two-woocommerce-sites/">WordPress thread</a>. Plugin support: Stripe had already charged and WooCommerce had marked the order paid when the checkout answer never reached the browser.</td>
+          </tr>
+          <tr>
+            <td data-label="What you see">One order, two captured Stripe payments</td>
+            <td data-label="What happened">The shop showed an error such as "The Stripe API is temporarily unavailable." The shopper paid again. Stripe kept both payments. The shop stored one of them.</td>
+            <td data-label="Where it was reported"><a href="https://github.com/woocommerce/woocommerce-gateway-stripe/issues/6353">Issue 6353</a>, still open on 28 December 2026, older card form, plugin 11.3.0 in the report.</td>
+          </tr>
+          <tr>
+            <td data-label="What you see">Stripe took the money, the order is failed or pending</td>
+            <td data-label="What happened">The shopper did not pay again. Stripe still has the payment. The shop may show no paid order.</td>
+            <td data-label="Where it was reported">Same <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/issues/6353">issue 6353</a>: after the lost response the order said payment failed while Stripe had taken the money. A later comment: if the shopper does nothing, charged once, order failed.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Ordinary second buys, renewals, already refunded extras, and holds that were never captured are not these cases. The check leaves those off the list.</p>
+
+    <h2>Which versions</h2>
+    <p>The makers answered and repaired in part.</p>
+    <ul>
+      <li><strong>Before 11.2.0.</strong> A resubmitted checkout after a lost answer could create a second paid order and a second charge. Plugin support wrote that the gateway did not yet lock the cart against that retry (<a href="https://wordpress.org/support/topic/duplicate-stripe-charges-after-http-499-checkout-errors-on-two-woocommerce-sites/">WordPress thread</a>).</li>
+      <li><strong>11.2.0, published 10 November 2026.</strong> The release notes say: "Prevent a second charge when an interrupted checkout is resubmitted or two tabs submit the same cart at once" (<a href="https://github.com/woocommerce/woocommerce-gateway-stripe/releases/tag/11.2.0">release 11.2.0</a>, <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/pull/5988">pull request 5988</a>). Updating stops that path for new checkouts. Older payments stay in Stripe.</li>
+      <li><strong>11.3.0, published 8 December 2026, still the current plugin on 28 December.</strong> WordPress.org lists 11.3.0 as the current version (<a href="https://wordpress.org/plugins/woocommerce-gateway-stripe/">plugin page</a>, <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/releases/tag/11.3.0">release 11.3.0</a>).</li>
+      <li><strong>Older card form, still open on 28 December.</strong> Issue 6353, filed 23 December 2026, describes shops with Optimized Checkout and Adaptive Pricing off. After a lost or late Stripe response, paying again charged the card again. The report says the new card form was not affected in those tests. A maintainer answered on 24 December. The issue was still open on 28 December (<a href="https://github.com/woocommerce/woocommerce-gateway-stripe/issues/6353">issue 6353</a>).</li>
+    </ul>
+    <p>Updating the plugin is the right next step for new orders. It does not tell you who already paid twice.</p>
+
+    <h2>Five minutes by hand in Stripe</h2>
+    <ol>
+      <li>Open Stripe and search the complaining customer's email (<a href="https://docs.stripe.com/dashboard/search">Dashboard search</a>). You can also filter by <code>email:</code> and by date.</li>
+      <li>Open each successful payment from that checkout. Two successful payments of the same amount, close together, are a look-at-this.</li>
+      <li>On each payment, read the metadata. Plugin 11.3.0 writes <code>order_id</code>, <code>customer_email</code> and <code>site_url</code> onto the payment (<a href="https://github.com/woocommerce/woocommerce-gateway-stripe/blob/11.3.0/includes/abstracts/abstract-wc-stripe-payment-gateway.php#L3137-L3149">plugin metadata</a>, <a href="https://docs.stripe.com/reports/metadata">Stripe metadata</a>).</li>
+      <li>In WooCommerce, open the orders for that email. Two paid orders, or one paid order plus a second Stripe payment, or a failed order with a successful Stripe payment, each need a closer look.</li>
+      <li>Do not refund yet. First confirm both payments at Stripe, including whether either one was already refunded (<a href="https://docs.stripe.com/refunds">Refund and cancel payments</a>).</li>
+    </ol>
+    <p>Five minutes is enough for the customer who wrote. It is not enough to find every other customer.</p>
+
+    <h2>The check with the two exports</h2>
+    <ol>
+      <li><strong>Export Stripe payments.</strong> In the Stripe Dashboard open Payments, choose the date range, then Export. You can export Successful, Refunded, Uncaptured, or All Payments, and choose columns (<a href="https://support.stripe.com/questions/exporting-payment-data">Exporting Payment data</a>). Include customer email, amount, currency, created time, refunded amount, captured flag, and metadata if you can.</li>
+      <li><strong>Export shop orders.</strong> Run the read-only SELECT in <a href="check/queries.sql">queries.sql</a> on a copy or replica of the shop database. Use query 1 if the shop uses high-performance order storage, query 2 if it still uses the old WordPress tables (<a href="https://developer.woocommerce.com/2022/09/15/high-performance-order-storage-database-schema/">HPOS schema</a>). Save the result as CSV. The check expects those columns, including the Stripe payment id on the order. If another export uses other names, name them with the order options in the README.</li>
+      <li><strong>Run the check.</strong> <code>python3 -I check.py payments.csv orders.csv</code>. It lists three kinds of hit: A, same email, amount and currency within 30 minutes; B, one order and two captured payments; C, a captured payment whose order failed or is pending. Each line shows both payment ids, amounts, times, refunds, and what is still open. Comma or semicolon files work. If a header has another name, give it with an option such as <code>--id-column</code> (<a href="check/README.md">check README</a>).</li>
+    </ol>
+    <p>A hit is a reason to look, not a refund order. Open both payments at Stripe before you send any money back. The sample uses invented rows only (<a href="check/output.txt">sample output</a>).</p>
+
+    <h2>What to do then</h2>
+    <ul>
+      <li><strong>Check both payments at Stripe.</strong> Confirm amount, time, refunds, and the order id in the metadata. A hit in the check is not enough on its own.</li>
+      <li><strong>Refund the second payment only,</strong> and only after that look. Keep the payment that belongs to the order you will fulfil. Stripe's Dashboard steps are: find the payment, Refund payment, choose the amount and a reason (<a href="https://docs.stripe.com/refunds">Refund and cancel payments</a>). For two paid orders, also cancel the extra order in WooCommerce after the extra payment is refunded.</li>
+      <li><strong>If Stripe took one payment and the order is failed or pending,</strong> look at that payment first. Either mark the order paid if the goods should go out, or refund that one payment. Do not charge the customer again until Stripe shows whether the first payment succeeded.</li>
+      <li><strong>Tell the customer before they open a dispute.</strong> Write that you found the extra payment and that the refund is on its way, or that the order is paid and will be fulfilled. A dispute is a cardholder asking the bank to reverse the payment (<a href="https://docs.stripe.com/disputes">Stripe disputes</a>). A short note from the shop is clearer than silence.</li>
+      <li><strong>Update the plugin to 11.2.0 or newer</strong> so a resubmitted checkout does not charge again (<a href="https://github.com/woocommerce/woocommerce-gateway-stripe/releases/tag/11.2.0">release 11.2.0</a>). If the shop still uses the older card form, follow <a href="https://github.com/woocommerce/woocommerce-gateway-stripe/issues/6353">issue 6353</a>.</li>
+    </ul>
+    <p>These are practical steps for the shop, not legal advice.</p>
+
+    <h2>The free check to download</h2>
+    <p>The check reads a Stripe payments CSV and a shop orders CSV. It uses the Python standard library only, never connects to the shop, never calls Stripe or WooCommerce, and changes nothing (<a href="check/README.md">README</a>). It was tested on invented rows only. The plugin was not run (<a href="check/output.txt">sample output</a>).</p>
+    <ul>
+      <li><a href="check/check.py" download>check.py</a>: the check. Run <code>python3 -I check.py payments.csv orders.csv</code> with both files next to it.</li>
+      <li><a href="check/README.md" download>README.md</a>: how to use it, the CSV columns and the optional header names.</li>
+      <li><a href="check/queries.sql" download>queries.sql</a>: two read-only MySQL SELECT statements for the shop database.</li>
+      <li><a href="check/sample/payments.csv" download>sample/payments.csv</a> and <a href="check/sample/orders.csv" download>sample/orders.csv</a>: invented sample data. Run <code>python3 -I check.py</code> to try it.</li>
+      <li><a href="check/test_check.py" download>test_check.py</a>, <a href="check/output.txt" download>output.txt</a>, <a href="check/SOURCES.md" download>SOURCES.md</a> and <a href="check/LICENSE" download>LICENSE</a>: tests, saved output, sources and MIT licence.</li>
+    </ul>
+
+    <footer>
+      <p>Made by <a href="https://arian-gogani.github.io/trustmere-site">Latebind</a>. A question can be asked as an issue in <a href="https://github.com/arian-gogani/refund-scan">github.com/arian-gogani/refund-scan</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>
