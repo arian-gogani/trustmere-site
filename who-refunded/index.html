@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'; manifest-src 'none'">
+  <title>Stripe refunds I did not make: was it a person, a program or an AI agent?</title>
+  <meta name="description" content="Refunds went out through Stripe that you did not make. What to do in the first five minutes, how to see who made them from Stripe's records, what Stripe can not tell, and how to keep it from happening again.">
+  <link rel="canonical" href="https://arian-gogani.github.io/trustmere-site/who-refunded/">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1b1b1b;
+      --muted: #4a4a4a;
+      --line: #cfcfcf;
+      --paper: #f7f6f2;
+      --card: #ffffff;
+      --ok: #1d5a32;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.45;
+    }
+    main {
+      max-width: 52rem;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 2.5rem;
+    }
+    h1 {
+      font-size: 1.45rem;
+      line-height: 1.3;
+      margin: 0 0 0.75rem;
+      overflow-wrap: anywhere;
+    }
+    h2 {
+      font-size: 1.15rem;
+      margin: 1.4rem 0 0.5rem;
+    }
+    p { margin: 0 0 0.85rem; }
+    .lead { color: var(--muted); }
+    a { color: #1a4d8c; overflow-wrap: anywhere; }
+    code { overflow-wrap: anywhere; }
+    ul, ol { margin: 0.2rem 0 0.9rem; padding-left: 1.2rem; }
+    li { margin: 0.35rem 0; }
+    .say { color: var(--ok); }
+    .note {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 0.75rem 0.85rem;
+      margin: 0 0 0.9rem;
+    }
+    footer {
+      margin-top: 1.6rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    footer p { margin: 0 0 0.55rem; }
+    @media (min-width: 720px) {
+      main { padding: 2rem 1.5rem 3rem; }
+      h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Stripe refunds I did not make: was it a person, a program or an AI agent?</h1>
+    <p class="lead">Refunds went out through Stripe that you did not make. This page is for that moment. It is not from Stripe. Every fact about Stripe links to Stripe's own page. Nothing here names a person as guilty.</p>
+
+    <h2>The first five minutes</h2>
+    <ol>
+      <li><strong>Write down the time</strong> you noticed the refunds, and the refund ids and amounts you can already see. You can view refunded payments in the Dashboard (<a href="https://docs.stripe.com/refunds">Refund and cancel payments</a>, <a href="https://docs.stripe.com/dashboard/basics">Web Dashboard</a>).</li>
+      <li><strong>Stop the key</strong> that can still refund. On the API keys page, expire a secret key: code that uses that key can no longer make API calls (<a href="https://docs.stripe.com/keys#delete-secret-key">Expire an API key</a>). If you do not yet know which key was used, wait until the steps below name it, then expire that one. If the same key also runs the website, give the website a new key after you stop the old one. Rotating a key expires it and makes a replacement (<a href="https://docs.stripe.com/keys#rolling-keys">Rotate an API key</a>).</li>
+      <li><strong>Do not refund anybody again, and do not charge anybody again,</strong> until you know who made the refunds. You can issue refunds in the Dashboard or with the API (<a href="https://docs.stripe.com/refunds">Refund and cancel payments</a>). A further refund or a new charge now would mix the records.</li>
+    </ol>
+    <p>Some card refunds can be cancelled in the Dashboard for a short time, and only from the Dashboard. After that window they can not (<a href="https://docs.stripe.com/refunds#cancel-refund">Cancel a refund</a>).</p>
+
+    <h2>How to see who did it</h2>
+    <p>Stripe names a person only when a team member made the change in the Dashboard. For most other requests it names the API key, not the person or the program that used it (<a href="https://docs.stripe.com/workbench/overview#request-logs">Workbench request logs</a>). Work through the steps in this order. Request logs for a refund, which is a POST, can be viewed for the past 15 months (<a href="https://support.stripe.com/questions/stripe-request-log-retention-period">Stripe Help: request log retention</a>).</p>
+    <ol>
+      <li><strong>List the refunds.</strong> In the Dashboard you can view refunded payments, search, filter transactions, or export them (<a href="https://docs.stripe.com/refunds">Refund and cancel payments</a>, <a href="https://docs.stripe.com/dashboard/search">Dashboard search</a>, <a href="https://docs.stripe.com/dashboard/basics">Web Dashboard</a>). The refund list itself shows that the money went back, when, and how much. It has no user field and no key field (<a href="https://docs.stripe.com/api/refunds/list">List all refunds</a>, <a href="https://docs.stripe.com/api/refunds/object">Refund object</a>).</li>
+      <li><strong>Open one refund in the Inspector.</strong> Go to its Logs tab and select the request that made the change (<a href="https://docs.stripe.com/workbench/overview#inspector">Inspector</a>, <a href="https://docs.stripe.com/workbench/overview#request-logs">request logs</a>).</li>
+      <li><strong>If Source is Dashboard,</strong> the User field names that team member (<a href="https://docs.stripe.com/workbench/overview#request-logs">Workbench</a>). Dashboard clicks are logged as requests (<a href="https://docs.stripe.com/development/dashboard/request-logs">View API request logs</a>). That names the signed-in user. It does not prove that this person was at the keyboard if someone else was signed in as them.</li>
+      <li><strong>If the log names an API key,</strong> Stripe shows the key, not the person or system that used it. To find out which system made the change, check which of your systems use that API key (<a href="https://docs.stripe.com/workbench/overview#request-logs">Workbench</a>). You can also open the logs for one key from the API keys page (<a href="https://docs.stripe.com/keys#view-request-logs">View API request logs for a key</a>).</li>
+      <li><strong>Look at the event, if it is still there.</strong> On the Event object, <code>request.id</code> is the id of the API request that caused the event. If it is null, Stripe calls the event automatic. Request logs are in the Dashboard, currently not in the API (<a href="https://docs.stripe.com/api/events/object">Event object</a>). You can list events going back up to 30 days (<a href="https://docs.stripe.com/api/events/object">List all events</a>). A set id means an API request caused the event. It does not name a person or a key. If <code>request.id</code> is empty and you have no request log, this page says <strong>can not be told</strong>.</li>
+      <li><strong>Look at Connect, if you use it.</strong> The refund field <code>application</code> is the id of the Connect application that created the refund. A null value does not necessarily mean the refund was created without a Connect application (<a href="https://docs.stripe.com/api/refunds/object">Refund object</a>). Historical refunds created before 18 November 2026 also return null, because application attribution was not previously recorded (<a href="https://docs.stripe.com/changelog/endive/2026-11-18/adds-application-property-to-refund-object-for-connect">changelog</a>).</li>
+      <li><strong>Look at Security history</strong> for who signed in, who created or viewed a key, and who authorised a Connect app. Stripe logs team-member account activity for the past 180 days (<a href="https://docs.stripe.com/get-started/account/teams">Start a team</a>). Users can export historical information from the logs (<a href="https://docs.stripe.com/security">Security at Stripe</a>). This is not a refund-by-refund ledger.</li>
+      <li><strong>If you tagged a key as an agent key,</strong> Stripe's default rules hold a refund until a reviewer approves it (<a href="https://docs.stripe.com/keys#agent-keys">API keys for autonomous agents</a>, <a href="https://docs.stripe.com/account/approvals#default-rules">default rules</a>). Approval events appear in Security history (<a href="https://docs.stripe.com/account/approvals#monitor">monitor approval activity</a>). An ordinary key given to an agent looks like any other program key. Default rules can be changed or deleted (<a href="https://docs.stripe.com/account/approvals">Set up two-party approvals</a>).</li>
+      <li><strong>Or run the check</strong> below on the refund and event files. Copy request logs from Workbench if you still have them. The check never prints a whole key.</li>
+    </ol>
+
+    <h2>What can not be told</h2>
+    <ul>
+      <li>Which human or which agent used a key, unless that key is used by only one system and you already know which. Stripe shows the API key, "but not the person or system that used it" (<a href="https://docs.stripe.com/workbench/overview#request-logs">Workbench</a>).</li>
+      <li>That a key was stolen, from an IP or a country. Workbench can filter by the IP address that created the request (<a href="https://docs.stripe.com/workbench/overview#request-logs">Workbench</a>). A strange IP is something to look at, not proof. Workbench documents IP, not a country field.</li>
+      <li>Who made a refund after request logs have aged out (15 months for POST, per <a href="https://support.stripe.com/questions/stripe-request-log-retention-period">Stripe Help</a>) and events older than 30 days are gone from the Events API (<a href="https://docs.stripe.com/api/events/object">Event object</a>).</li>
+      <li>Who made a refund created by a Connect app before 18 November 2026, from <code>application</code> alone (<a href="https://docs.stripe.com/changelog/endive/2026-11-18/adds-application-property-to-refund-object-for-connect">changelog</a>).</li>
+      <li>That metadata or <code>reason</code> is true. Anyone with the key can write metadata, and it can be changed later (<a href="https://docs.stripe.com/api/refunds/object">Refund object</a>, <a href="https://docs.stripe.com/api/refunds/update">Update a refund</a>). <code>requested_by_customer</code> is a label the writer set, not a message from the customer.</li>
+      <li>Refunds that came in a burst, without a customer request noted, as the first refund by that key, or outside working hours, are marked look at this. None of these name who made the refund.</li>
+    </ul>
+
+    <h2>What to say to the customers</h2>
+    <p>These are practical words, not legal advice. Say only what you can already see in Stripe.</p>
+    <ul>
+      <li>If the refund is still moving: <span class="say">"A refund was sent to your original payment method. It usually shows in 5 to 10 business days."</span> A customer sees the refund as a credit about 5 to 10 business days later, depending on the bank (<a href="https://docs.stripe.com/refunds#tracing-refunds">Trace a refund</a>). Do not say the money is already in their account.</li>
+      <li>If you did not cancel the booking or the order: say that the booking still stands, and that the refund was not meant as a cancellation. The published seminar case, below, is one public account of refunds that went out without the owner cancelling anything.</li>
+      <li>If they ask who did it, and you do not yet know: <span class="say">"We are looking in our Stripe records. We will write again when we know more."</span></li>
+      <li>If a refund later fails, the customer did not get the money, and you must refund another way (<a href="https://docs.stripe.com/refunds#failed-refunds">Handle failed refunds</a>).</li>
+    </ul>
+    <p>Do not charge the customer again in this first conversation. Wait until you know who made the refunds, then decide with them.</p>
+
+    <h2>How to keep it from happening</h2>
+    <ul>
+      <li><strong>An own agent key.</strong> You can tag a secret key as belonging to an AI agent. Stripe says this is the recommended way to give an autonomous agent access. Grant only the permissions the agent needs (<a href="https://docs.stripe.com/keys#agent-keys">API keys for autonomous agents</a>). Restricted keys, which start with <code>rk_</code>, are the recommended type of key for AI agents on the restricted-keys page (<a href="https://docs.stripe.com/keys/restricted-api-keys">Restricted API keys</a>).</li>
+      <li><strong>Stripe's approval.</strong> Agent-tagged keys are automatically subject to approval rules. Stripe's default rules cover elevated-risk actions such as payouts and refunds. A designated reviewer must approve before the action takes effect (<a href="https://docs.stripe.com/keys#agent-keys">API keys for autonomous agents</a>, <a href="https://docs.stripe.com/account/approvals#default-rules">default rules</a>). Administrators can change or delete those rules. On a single-user account, two-party approval rules can be saved only when the actor is an agent-tagged API key (<a href="https://docs.stripe.com/account/approvals#accounts-with-a-single-team-member">single team member</a>).</li>
+      <li><strong>A read-only key</strong> for looking. Prefer Read over Write. Grant a key only the permissions it needs (<a href="https://docs.stripe.com/keys#assign-permissions">Assign permissions</a>). A key that can only read can not create a refund.</li>
+      <li><strong>An own key for each program.</strong> If you have several services that use Stripe, create a separate secret key for each service, with only the permissions that service needs (<a href="https://docs.stripe.com/keys#use-one-key-per-service">one secret key per service</a>). Then a request log that names a key can point to one program.</li>
+    </ul>
+
+    <h2>One published case</h2>
+    <p>According to the security firm Audax, a Greek seminar business found that about 3,000 euros had been refunded through Stripe: thirty participants who had paid 100 euros each (<a href="https://www.audax.gr/synentefkseis-mme/ai-agent-epistrofi-3000-evro-kasimis-huffpost/">Audax reprint of HuffPost Greece, 16 December 2026</a>, <a href="https://vibegraveyard.ai/story/greek-seminar-ai-agent-stripe-refunds/">Vibe Graveyard summary</a>). The owner had only told an AI agent about plans for 2027, and had not ordered those refunds. The owner feared a hacker, went to the bank, and hired specialists; Audax concluded that the agent, not an intruder, had made the refunds. No logs were published. Kasimis is the named source. Nothing published names the AI maker.</p>
+
+    <h2>The free check to download</h2>
+    <p>The check reads refunds and events as Stripe's API or CLI writes them, plus request logs if you copied them. It uses the Python standard library only, never creates a refund, and changes nothing (<a href="check/README.md">README</a>). It was tested on invented rows only. The sample report is invented data in the shape of the Greek case, not a copy of that Stripe account (<a href="check/demo_out/report.html">sample report</a>).</p>
+    <ul>
+      <li><a href="check/who_refunded.py" download>who_refunded.py</a>: the check. Run <code>python3 -I who_refunded.py refunds.json events.json --out out</code>, or <code>python3 -I who_refunded.py --demo --out demo_out</code> to try the invented sample.</li>
+      <li><a href="check/fetch.py" download>fetch.py</a>: optional. Reads refunds and events with a restricted key. It does nothing without <code>--i-am-reading-my-own-stripe</code>, and it refuses a full secret key. It has not been run against a live Stripe account.</li>
+      <li><a href="check/README.md" download>README.md</a>: how to run it, and what to leave out of the files.</li>
+      <li><a href="check/demo_out/report.html" download>demo_out/report.html</a> and <a href="check/demo_out/findings.csv" download>demo_out/findings.csv</a>: invented sample output.</li>
+      <li><a href="check/test_who_refunded.py" download>test_who_refunded.py</a>, <a href="check/SOURCES.md" download>SOURCES.md</a> and <a href="check/LICENSE" download>LICENSE</a>: tests, sources and MIT licence.</li>
+    </ul>
+
+    <footer>
+      <p>Checked against Stripe's pages and the Audax reprint on 28 December 2026.</p>
+      <p>Made by <a href="https://arian-gogani.github.io/trustmere-site">Latebind</a>. A question can be asked as an issue in <a href="https://github.com/arian-gogani/refund-scan/issues">github.com/arian-gogani/refund-scan</a>.</p>
+      <p><a href="../guides/">Refund and payment faults in shop systems</a></p>
+    </footer>
+  </main>
+</body>
+</html>
